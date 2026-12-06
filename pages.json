@@ -1,0 +1,1266 @@
+[
+  {
+    "id": "pg1",
+    "title": "Logical pages and physical frames",
+    "lesson": "A process sees a sequence of virtual bytes. Paging divides this space into equal-size pages and divides physical RAM into frames of the same size. A virtual address identifies a page and a byte offset. Translation chooses the frame while keeping that offset. Page and frame numbering here starts at zero.",
+    "example": "With 256-byte pages, virtual address 530 is page 2, offset 18: two whole pages account for 512 bytes. If page 2 occupies frame 6, its byte is at physical address 6 × 256 + 18 = 1554.",
+    "prompt": "Explain how virtual byte 530 can move to a different physical location while the program keeps using the same address. Assume 256-byte pages.",
+    "rubric": [
+      "Identify virtual page 2 and offset 18.",
+      "Explain that a mapping selects a physical frame.",
+      "Explain why moving the page changes the frame but preserves the offset."
+    ],
+    "questions": [
+      {
+        "subtopic": "pg1",
+        "bank": "diagnostic",
+        "prerequisite": null,
+        "text": "Which unit is a fixed-size slot in physical RAM?",
+        "options": [
+          "Page",
+          "Frame",
+          "Offset"
+        ],
+        "answer": 1,
+        "explanation": "RAM is divided into frames, each able to hold one page.",
+        "feedback": [
+          "A page belongs to a virtual address space.",
+          "RAM is divided into frames, each able to hold one page.",
+          "An offset identifies a byte within a page or frame."
+        ]
+      },
+      {
+        "subtopic": "pg1",
+        "bank": "diagnostic",
+        "prerequisite": null,
+        "text": "A page is copied into another frame. Which address component stays the same for each byte?",
+        "options": [
+          "Frame number",
+          "Physical address",
+          "Offset"
+        ],
+        "answer": 2,
+        "explanation": "The byte keeps its position within the copied page.",
+        "feedback": [
+          "The destination has a different frame number.",
+          "A different frame has a different physical base.",
+          "The byte keeps its position within the copied page."
+        ]
+      },
+      {
+        "subtopic": "pg1",
+        "bank": "practice",
+        "prerequisite": null,
+        "text": "With 128-byte pages, which zero-based virtual page contains address 260?",
+        "options": [
+          "2",
+          "4",
+          "3"
+        ],
+        "answer": 0,
+        "explanation": "260 = 2 × 128 + 4, so the page number is 2.",
+        "feedback": [
+          "260 = 2 × 128 + 4, so the page number is 2.",
+          "Four is the offset after division, not the quotient.",
+          "Page 3 begins at byte 384."
+        ]
+      },
+      {
+        "subtopic": "pg1",
+        "bank": "practice",
+        "prerequisite": null,
+        "text": "Can consecutive virtual pages occupy physical frames 7 and 1?",
+        "options": [
+          "No, frames must be consecutive.",
+          "Yes, each page has its own mapping.",
+          "Only when the pages differ in size."
+        ],
+        "answer": 1,
+        "explanation": "Paging allows independent frame placement.",
+        "feedback": [
+          "Only the virtual pages need to appear consecutive to the process.",
+          "Paging allows independent frame placement.",
+          "Pages and frames in this example have equal size."
+        ]
+      },
+      {
+        "subtopic": "pg1",
+        "bank": "practice",
+        "prerequisite": null,
+        "text": "A machine dedicates 4096 bytes of RAM to frames of 512 bytes. How many frames fit?",
+        "options": [
+          "512",
+          "9",
+          "8"
+        ],
+        "answer": 2,
+        "explanation": "4096 divided by 512 gives eight complete frames.",
+        "feedback": [
+          "512 is the number of bytes per frame.",
+          "Numbering from zero does not add capacity.",
+          "4096 divided by 512 gives eight complete frames."
+        ]
+      },
+      {
+        "subtopic": "pg1",
+        "bank": "reassessment",
+        "prerequisite": null,
+        "text": "With 64-byte pages, what is the offset of virtual byte 130?",
+        "options": [
+          "2",
+          "64",
+          "130"
+        ],
+        "answer": 0,
+        "explanation": "Subtract the two complete 64-byte pages: 130 − 128 = 2.",
+        "feedback": [
+          "Subtract the two complete 64-byte pages: 130 − 128 = 2.",
+          "An offset in a 64-byte page ranges from 0 to 63.",
+          "The offset restarts at zero at every page boundary."
+        ]
+      },
+      {
+        "subtopic": "pg1",
+        "bank": "reassessment",
+        "prerequisite": null,
+        "text": "Which pair must have equal size for a page to fit exactly in one frame?",
+        "options": [
+          "The process and all of RAM",
+          "One virtual page and one physical frame",
+          "A page table and a frame number"
+        ],
+        "answer": 1,
+        "explanation": "Paging uses equally sized virtual and physical units.",
+        "feedback": [
+          "A process address space can be larger or smaller than RAM.",
+          "Paging uses equally sized virtual and physical units.",
+          "A table stores mappings and a frame number identifies a location."
+        ]
+      },
+      {
+        "subtopic": "pg1",
+        "bank": "reassessment",
+        "prerequisite": null,
+        "text": "With 100-byte pages, page 3 occupies frame 8. Where is virtual address 317?",
+        "options": [
+          "317",
+          "803",
+          "817"
+        ],
+        "answer": 2,
+        "explanation": "The offset is 17. Frame 8 begins at physical byte 800.",
+        "feedback": [
+          "This keeps the virtual page number in the physical address.",
+          "Three is the virtual page number; the offset is 17.",
+          "The offset is 17. Frame 8 begins at physical byte 800."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pg2",
+    "title": "Page-table mapping",
+    "lesson": "Each process has a page table indexed by its virtual page number. A present entry identifies the physical frame for that page. Split a virtual byte address into quotient and remainder using the page size, look up the quotient, then combine the frame base with the original remainder.",
+    "example": "With 64-byte pages and page 3 mapped to frame 9, virtual byte 205 has page number 3 and offset 13. The page-table entry supplies 9, giving physical byte 9 × 64 + 13 = 589.",
+    "prompt": "Walk through translation of byte 205 with 64-byte pages and page 3 in frame 9.",
+    "rubric": [
+      "Derive page 3 and offset 13.",
+      "Use the page number to find frame 9.",
+      "Combine frame base 576 with offset 13 to obtain 589."
+    ],
+    "questions": [
+      {
+        "subtopic": "pg2",
+        "bank": "diagnostic",
+        "prerequisite": "pg1",
+        "text": "What selects an entry in a single-level page table?",
+        "options": [
+          "Physical frame number",
+          "Byte offset",
+          "Virtual page number"
+        ],
+        "answer": 2,
+        "explanation": "The virtual page number identifies the mapping that translation needs.",
+        "feedback": [
+          "The frame is the result of a successful lookup.",
+          "The offset locates a byte inside the mapped frame.",
+          "The virtual page number identifies the mapping that translation needs."
+        ]
+      },
+      {
+        "subtopic": "pg2",
+        "bank": "diagnostic",
+        "prerequisite": "pg1",
+        "text": "If page 4 maps to frame 1, where does translation look for byte 7 of page 4?",
+        "options": [
+          "Byte 7 of frame 1",
+          "Byte 1 of frame 7",
+          "Byte 4 of frame 1"
+        ],
+        "answer": 0,
+        "explanation": "Translation substitutes the frame number and retains the offset.",
+        "feedback": [
+          "Translation substitutes the frame number and retains the offset.",
+          "This interchanges the mapped frame and offset.",
+          "The virtual page number does not become the offset."
+        ]
+      },
+      {
+        "subtopic": "pg2",
+        "bank": "practice",
+        "prerequisite": "pg1",
+        "text": "With 32-byte pages, page 2 maps to frame 5. Translate virtual byte 70.",
+        "options": [
+          "70",
+          "166",
+          "160"
+        ],
+        "answer": 1,
+        "explanation": "70 = 2 × 32 + 6, and 5 × 32 + 6 = 166.",
+        "feedback": [
+          "This leaves the address untranslated.",
+          "70 = 2 × 32 + 6, and 5 × 32 + 6 = 166.",
+          "This gives only the base address of frame 5."
+        ]
+      },
+      {
+        "subtopic": "pg2",
+        "bank": "practice",
+        "prerequisite": "pg1",
+        "text": "Two processes both read virtual page 0. Why might they read different physical frames?",
+        "options": [
+          "The offset selects a process.",
+          "Page 0 always maps to frame 0.",
+          "Their page tables can map page 0 differently."
+        ],
+        "answer": 2,
+        "explanation": "Each process can have its own mappings.",
+        "feedback": [
+          "The offset selects a byte inside a page.",
+          "The operating system chooses frame mappings.",
+          "Each process can have its own mappings."
+        ]
+      },
+      {
+        "subtopic": "pg2",
+        "bank": "practice",
+        "prerequisite": "pg1",
+        "text": "Page 6 moves from frame 4 to frame 2. Which mapping should its table record now?",
+        "options": [
+          "Page 6 maps to frame 2.",
+          "Page 2 maps to frame 6.",
+          "Page 6 maps to frame 4."
+        ],
+        "answer": 0,
+        "explanation": "The table must identify the current physical location.",
+        "feedback": [
+          "The table must identify the current physical location.",
+          "This reverses the roles of page and frame.",
+          "Frame 4 is the previous location."
+        ]
+      },
+      {
+        "subtopic": "pg2",
+        "bank": "reassessment",
+        "prerequisite": "pg1",
+        "text": "A table maps pages 0, 1, 2 to frames 3, 5, 4 respectively. Which frame holds page 1?",
+        "options": [
+          "3",
+          "5",
+          "1"
+        ],
+        "answer": 1,
+        "explanation": "Index 1 selects the second entry, whose value is 5.",
+        "feedback": [
+          "Three is the mapping for page 0.",
+          "Index 1 selects the second entry, whose value is 5.",
+          "A virtual page and its mapped frame can have different numbers."
+        ]
+      },
+      {
+        "subtopic": "pg2",
+        "bank": "reassessment",
+        "prerequisite": "pg1",
+        "text": "With 128-byte pages, virtual byte 256 maps through page 2 to frame 3. What is its physical address?",
+        "options": [
+          "386",
+          "256",
+          "384"
+        ],
+        "answer": 2,
+        "explanation": "Byte 256 starts page 2 at offset zero. Frame 3 begins at 384.",
+        "feedback": [
+          "Two is the virtual page number, not the offset.",
+          "This is the virtual address before lookup.",
+          "Byte 256 starts page 2 at offset zero. Frame 3 begins at 384."
+        ]
+      },
+      {
+        "subtopic": "pg2",
+        "bank": "reassessment",
+        "prerequisite": "pg1",
+        "text": "A legal virtual page has its present bit cleared. What does this entry tell the CPU?",
+        "options": [
+          "There is no current resident translation.",
+          "The page resides in frame zero.",
+          "The page is necessarily read-only."
+        ],
+        "answer": 0,
+        "explanation": "The page must be made resident before ordinary translation can finish.",
+        "feedback": [
+          "The page must be made resident before ordinary translation can finish.",
+          "Frame zero can hold a present page; absence is a different state.",
+          "Access permissions and residency convey different information."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pg3",
+    "title": "Demand paging and page faults",
+    "lesson": "Demand paging brings a legal page into RAM when a process first needs it. A reference to a nonresident page faults. The operating system obtains a free frame or selects a victim, brings in the needed contents, updates the mapping, and restarts the interrupted instruction. Here every reference is legal and requires a resident page.",
+    "example": "Starting with two empty frames, trace X, X, Y. The first X faults and fills one frame. The second X hits. Y faults and fills the other frame. There are two faults and zero evictions.",
+    "prompt": "Why can a page fault occur when a free frame exists? Use the first reference to X as an example.",
+    "rubric": [
+      "Recognize that a fault means the referenced page is absent.",
+      "Explain how a free frame avoids evicting a resident page.",
+      "Describe populating the frame, updating the mapping, and retrying the access."
+    ],
+    "questions": [
+      {
+        "subtopic": "pg3",
+        "bank": "diagnostic",
+        "prerequisite": "pg2",
+        "text": "A legal page is missing but RAM has a free frame. What happens on access?",
+        "options": [
+          "A fault followed by filling the free frame",
+          "A hit because a frame is free",
+          "An eviction before every fault"
+        ],
+        "answer": 0,
+        "explanation": "Absence causes the fault; free space avoids an eviction.",
+        "feedback": [
+          "Absence causes the fault; free space avoids an eviction.",
+          "A hit requires the particular page already to be resident.",
+          "A free frame can be used immediately."
+        ]
+      },
+      {
+        "subtopic": "pg3",
+        "bank": "diagnostic",
+        "prerequisite": "pg2",
+        "text": "The requested page is already resident and access is permitted. How is this reference classified?",
+        "options": [
+          "Page fault",
+          "Hit",
+          "Eviction"
+        ],
+        "answer": 1,
+        "explanation": "The requested page can be used directly.",
+        "feedback": [
+          "A residency fault requires an absent page.",
+          "The requested page can be used directly.",
+          "Eviction removes a resident page."
+        ]
+      },
+      {
+        "subtopic": "pg3",
+        "bank": "practice",
+        "prerequisite": "pg2",
+        "text": "Two empty frames, references M, N, M. How many page faults?",
+        "options": [
+          "3",
+          "1",
+          "2"
+        ],
+        "answer": 2,
+        "explanation": "M and N fault on first use. The final M is still resident.",
+        "feedback": [
+          "The final M hits.",
+          "N is also absent on first use.",
+          "M and N fault on first use. The final M is still resident."
+        ]
+      },
+      {
+        "subtopic": "pg3",
+        "bank": "practice",
+        "prerequisite": "pg2",
+        "text": "After loading a faulting legal page, why update its page-table entry?",
+        "options": [
+          "So a retried access can find the resident frame.",
+          "So the process uses physical addresses directly.",
+          "So the page becomes permanently resident."
+        ],
+        "answer": 0,
+        "explanation": "Translation needs the new frame and present state.",
+        "feedback": [
+          "Translation needs the new frame and present state.",
+          "The process continues to issue virtual addresses.",
+          "A later replacement may still evict it."
+        ]
+      },
+      {
+        "subtopic": "pg3",
+        "bank": "practice",
+        "prerequisite": "pg2",
+        "text": "One frame contains T. The next two references are T, T. How many residency faults occur?",
+        "options": [
+          "1",
+          "0",
+          "2"
+        ],
+        "answer": 1,
+        "explanation": "Both accesses find T resident.",
+        "feedback": [
+          "T is already resident before the first access.",
+          "Both accesses find T resident.",
+          "References do not automatically cause faults."
+        ]
+      },
+      {
+        "subtopic": "pg3",
+        "bank": "reassessment",
+        "prerequisite": "pg2",
+        "text": "Three initially empty frames see A, A, B, A. How many hits?",
+        "options": [
+          "1",
+          "3",
+          "2"
+        ],
+        "answer": 2,
+        "explanation": "The second and final accesses both find A resident.",
+        "feedback": [
+          "A remains resident through the reference to B.",
+          "The first requests for A and B both fault.",
+          "The second and final accesses both find A resident."
+        ]
+      },
+      {
+        "subtopic": "pg3",
+        "bank": "reassessment",
+        "prerequisite": "pg2",
+        "text": "All frames are occupied and a legal absent page is referenced. What distinguishes this fault from a free-frame fault?",
+        "options": [
+          "A resident page must give up its frame.",
+          "The CPU can skip updating the mapping.",
+          "The requested page counts as a hit."
+        ],
+        "answer": 0,
+        "explanation": "Under the fixed allocation, the incoming page needs a victim frame.",
+        "feedback": [
+          "Under the fixed allocation, the incoming page needs a victim frame.",
+          "The new resident page still needs a valid mapping.",
+          "Full memory does not make an absent page resident."
+        ]
+      },
+      {
+        "subtopic": "pg3",
+        "bank": "reassessment",
+        "prerequisite": "pg2",
+        "text": "Which instruction should execution resume after a legal page has been brought into RAM?",
+        "options": [
+          "The following instruction unconditionally",
+          "The interrupted instruction",
+          "The first instruction in the program"
+        ],
+        "answer": 1,
+        "explanation": "Its memory access must now complete using the new mapping.",
+        "feedback": [
+          "Skipping the interrupted operation would change the program result.",
+          "Its memory access must now complete using the new mapping.",
+          "Demand paging normally resumes at the faulting instruction."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pg4",
+    "title": "Replacement and reference-string tracing",
+    "lesson": "A reference string lists page requests in time order. Draw one column per request. Copy the previous resident set, classify the current request, and change one frame only on a fault. Use a free frame first and consult the policy only when all frames are occupied. Policy bookkeeping can change on a hit even when the contents stay the same.",
+    "example": "Trace A, B, A, C with two empty frames, filling the lowest slot first. The first two columns show [A, –] and [A, B]. The third is a hit and stays [A, B]. If the policy selects B on the final fault, the last column is [A, C]. Total: three faults, one eviction.",
+    "prompt": "Trace A, B, A, C in two empty frames when B is the final victim. Explain the difference between faults and evictions.",
+    "rubric": [
+      "Show both initial fills as faults without evictions.",
+      "Identify the third reference as a hit.",
+      "Replace B with C and count three faults and one eviction."
+    ],
+    "questions": [
+      {
+        "subtopic": "pg4",
+        "bank": "diagnostic",
+        "prerequisite": "pg3",
+        "text": "Two frames hold A and B. A fault brings in C and the policy selects B. Which pages remain?",
+        "options": [
+          "B and C",
+          "A and C",
+          "A, B, and C"
+        ],
+        "answer": 1,
+        "explanation": "Only the victim B is removed.",
+        "feedback": [
+          "This removes A instead of the selected victim.",
+          "Only the victim B is removed.",
+          "Two frames hold only two pages."
+        ]
+      },
+      {
+        "subtopic": "pg4",
+        "bank": "diagnostic",
+        "prerequisite": "pg3",
+        "text": "Before choosing a victim in a reference trace, what should you check first?",
+        "options": [
+          "Whether the new page has the largest number",
+          "Whether the previous reference faulted",
+          "Whether the referenced page is already resident"
+        ],
+        "answer": 2,
+        "explanation": "A hit needs no replacement; a miss may still use a free frame.",
+        "feedback": [
+          "Page identifiers do not determine residency.",
+          "The current resident set determines the current result.",
+          "A hit needs no replacement; a miss may still use a free frame."
+        ]
+      },
+      {
+        "subtopic": "pg4",
+        "bank": "practice",
+        "prerequisite": "pg3",
+        "text": "With three empty frames, trace D, E, D, F. How many replacements occur?",
+        "options": [
+          "0",
+          "3",
+          "1"
+        ],
+        "answer": 0,
+        "explanation": "The three distinct pages fit. The repeated D hits.",
+        "feedback": [
+          "The three distinct pages fit. The repeated D hits.",
+          "Three initial fills are faults without replacements.",
+          "The final F uses the third free frame."
+        ]
+      },
+      {
+        "subtopic": "pg4",
+        "bank": "practice",
+        "prerequisite": "pg3",
+        "text": "A trace has 12 references, with 5 hits. How many faults occur?",
+        "options": [
+          "5",
+          "7",
+          "12"
+        ],
+        "answer": 1,
+        "explanation": "Each reference is either a hit or a fault, so 12 − 5 = 7.",
+        "feedback": [
+          "Five counts only the hits.",
+          "Each reference is either a hit or a fault, so 12 − 5 = 7.",
+          "Some references already find their page in RAM."
+        ]
+      },
+      {
+        "subtopic": "pg4",
+        "bank": "practice",
+        "prerequisite": "pg3",
+        "text": "Frames start [R, S]. A trace column requests R. What should the frame contents show after it?",
+        "options": [
+          "[R, R]",
+          "[R, empty]",
+          "[R, S]"
+        ],
+        "answer": 2,
+        "explanation": "The hit leaves both pages resident.",
+        "feedback": [
+          "A hit does not duplicate the requested page.",
+          "No page needs to leave on this hit.",
+          "The hit leaves both pages resident."
+        ]
+      },
+      {
+        "subtopic": "pg4",
+        "bank": "reassessment",
+        "prerequisite": "pg3",
+        "text": "Two empty frames receive J, K, L. The selected victim on L is J. Which reference first causes an eviction?",
+        "options": [
+          "L",
+          "J",
+          "K"
+        ],
+        "answer": 0,
+        "explanation": "J and K use the free frames; L must displace J.",
+        "feedback": [
+          "J and K use the free frames; L must displace J.",
+          "There are two free frames at the start.",
+          "A second free frame remains when K arrives."
+        ]
+      },
+      {
+        "subtopic": "pg4",
+        "bank": "reassessment",
+        "prerequisite": "pg3",
+        "text": "One empty frame receives P, Q, Q, P. Which hit/fault sequence is correct?",
+        "options": [
+          "Fault, fault, hit, hit",
+          "Fault, fault, hit, fault",
+          "Fault, hit, hit, fault"
+        ],
+        "answer": 1,
+        "explanation": "Q replaces P, stays for its repeated hit, then P replaces Q.",
+        "feedback": [
+          "P was evicted by the first Q.",
+          "Q replaces P, stays for its repeated hit, then P replaces Q.",
+          "The first Q is absent because only P is resident."
+        ]
+      },
+      {
+        "subtopic": "pg4",
+        "bank": "reassessment",
+        "prerequisite": "pg3",
+        "text": "A two-frame trace starts empty, fills both frames, then stays full. There are six faults total. How many evictions?",
+        "options": [
+          "6",
+          "2",
+          "4"
+        ],
+        "answer": 2,
+        "explanation": "Two faults fill empty frames and the remaining four require evictions.",
+        "feedback": [
+          "The initial two faults have no victims.",
+          "Two counts the free-frame fills rather than the later evictions.",
+          "Two faults fill empty frames and the remaining four require evictions."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pg5",
+    "title": "FIFO and Belady’s anomaly",
+    "lesson": "First-in, first-out (FIFO) evicts the resident page loaded earliest. Track arrival order from oldest to newest. A hit leaves that order alone; a page returning after eviction joins as a new arrival. FIFO can show Belady’s anomaly: on the same reference string, increasing frame capacity sometimes increases the total fault count.",
+    "example": "With two empty frames, FIFO on A, B, A, C faults on A and B, hits A, then evicts A for C. The hit on A does not refresh its arrival. For the classic 1,2,3,4,1,2,5,1,2,3,4,5 trace starting empty, three frames give 9 faults and four give 10.",
+    "prompt": "Explain why a recently referenced page can be the next FIFO victim, then describe Belady’s anomaly.",
+    "rubric": [
+      "Use the time a page entered RAM to choose the oldest resident.",
+      "Explain that a hit leaves FIFO order unchanged.",
+      "State that more frames can increase FIFO faults on the same trace."
+    ],
+    "questions": [
+      {
+        "subtopic": "pg5",
+        "bank": "diagnostic",
+        "prerequisite": "pg4",
+        "text": "FIFO holds X then Y in load order. X hits, then Z faults. Which page leaves?",
+        "options": [
+          "Y",
+          "Z",
+          "X"
+        ],
+        "answer": 2,
+        "explanation": "X entered first, and the hit did not renew its arrival time.",
+        "feedback": [
+          "Y is less recently used but arrived later than X.",
+          "Z is the incoming page, not a resident victim.",
+          "X entered first, and the hit did not renew its arrival time."
+        ]
+      },
+      {
+        "subtopic": "pg5",
+        "bank": "diagnostic",
+        "prerequisite": "pg4",
+        "text": "Which observation demonstrates Belady’s anomaly?",
+        "options": [
+          "The same trace faults more often with four frames than with three under FIFO.",
+          "A longer trace has more faults.",
+          "Two policies tie at three frames."
+        ],
+        "answer": 0,
+        "explanation": "The anomaly is an increase in faults as the allocation grows for a fixed trace and policy.",
+        "feedback": [
+          "The anomaly is an increase in faults as the allocation grows for a fixed trace and policy.",
+          "Changing the input length does not isolate the effect of capacity.",
+          "Tied policies say nothing about increasing capacity."
+        ]
+      },
+      {
+        "subtopic": "pg5",
+        "bank": "practice",
+        "prerequisite": "pg4",
+        "text": "FIFO, two empty frames, references A, B, A, C, A. How many faults?",
+        "options": [
+          "3",
+          "4",
+          "5"
+        ],
+        "answer": 1,
+        "explanation": "A and B fill, A hits, C evicts A, and A must be loaded again.",
+        "feedback": [
+          "The last A was evicted on C.",
+          "A and B fill, A hits, C evicts A, and A must be loaded again.",
+          "The third access finds A resident."
+        ]
+      },
+      {
+        "subtopic": "pg5",
+        "bank": "practice",
+        "prerequisite": "pg4",
+        "text": "FIFO queue is oldest → newest: M, N, P. A hit on N leaves which order?",
+        "options": [
+          "M, P, N",
+          "N, P, M",
+          "M, N, P"
+        ],
+        "answer": 2,
+        "explanation": "FIFO changes its arrival order only on a load or removal.",
+        "feedback": [
+          "Moving the hit to the back tracks recent use.",
+          "No eviction occurs on the hit.",
+          "FIFO changes its arrival order only on a load or removal."
+        ]
+      },
+      {
+        "subtopic": "pg5",
+        "bank": "practice",
+        "prerequisite": "pg4",
+        "text": "A FIFO run has 8 faults at three frames and 7 at four frames. What does this example show?",
+        "options": [
+          "One fewer fault with the larger allocation",
+          "Belady’s anomaly occurred",
+          "FIFO can never exhibit an anomaly"
+        ],
+        "answer": 0,
+        "explanation": "An anomaly requires an increase. This particular run decreases.",
+        "feedback": [
+          "An anomaly requires an increase. This particular run decreases.",
+          "The fault total fell as capacity increased.",
+          "A single trace cannot prove a universal guarantee."
+        ]
+      },
+      {
+        "subtopic": "pg5",
+        "bank": "reassessment",
+        "prerequisite": "pg4",
+        "text": "FIFO, three empty frames, references 2, 4, 6, 2, 8. Who is evicted by 8?",
+        "options": [
+          "4",
+          "2",
+          "6"
+        ],
+        "answer": 1,
+        "explanation": "Page 2 was loaded first. Its later hit does not change FIFO age.",
+        "feedback": [
+          "Page 4 is less recently referenced, but arrived after 2.",
+          "Page 2 was loaded first. Its later hit does not change FIFO age.",
+          "Page 6 is the newest arrival before 8."
+        ]
+      },
+      {
+        "subtopic": "pg5",
+        "bank": "reassessment",
+        "prerequisite": "pg4",
+        "text": "FIFO has two empty frames and sees X, Y, Z, X. Immediately after the last X, which resident is older?",
+        "options": [
+          "X",
+          "Y",
+          "Z"
+        ],
+        "answer": 2,
+        "explanation": "Z displaced X, then the returning X displaced Y. Z arrived before the new X.",
+        "feedback": [
+          "Its original residency ended when Z arrived.",
+          "Y was evicted to reload X.",
+          "Z displaced X, then the returning X displaced Y. Z arrived before the new X."
+        ]
+      },
+      {
+        "subtopic": "pg5",
+        "bank": "reassessment",
+        "prerequisite": "pg4",
+        "text": "A fixed trace yields 9 FIFO faults with three frames and 10 with four. How many additional faults demonstrate the anomaly?",
+        "options": [
+          "1",
+          "10",
+          "0"
+        ],
+        "answer": 0,
+        "explanation": "10 − 9 = 1 extra fault with the larger allocation.",
+        "feedback": [
+          "10 − 9 = 1 extra fault with the larger allocation.",
+          "Ten is the total with four frames, not the increase.",
+          "The two runs have unequal totals."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pg6",
+    "title": "Optimal replacement",
+    "lesson": "Optimal (OPT) looks forward from a fault. Among resident pages, evict the one whose next use is farthest away. A page never used again has effectively infinite distance. If victims tie, either is optimal; use the lowest frame index when a specific trace needs deterministic output. Future references are known in a recorded trace, making OPT a benchmark for online policies.",
+    "example": "Frames [A, B, C] receive D. After D the remaining references are C, B, A. C returns after one request, B after two, A after three. Evict A. If A never appeared again it would still be a suitable victim.",
+    "prompt": "Why would OPT evict A from [A, B, C] for D if the remaining string is C, B, A? Why is this difficult in a running OS?",
+    "rubric": [
+      "Compare the next future occurrence of every resident page.",
+      "Identify A as the farthest next use.",
+      "Explain that real workloads generally do not reveal future references."
+    ],
+    "questions": [
+      {
+        "subtopic": "pg6",
+        "bank": "diagnostic",
+        "prerequisite": "pg5",
+        "text": "Frames contain J and K. L faults, then the remaining references are K, J. Which OPT victim?",
+        "options": [
+          "J",
+          "K",
+          "L"
+        ],
+        "answer": 0,
+        "explanation": "J is needed after K, so its next use is farther away.",
+        "feedback": [
+          "J is needed after K, so its next use is farther away.",
+          "K is needed immediately after L.",
+          "The requested page must enter a frame."
+        ]
+      },
+      {
+        "subtopic": "pg6",
+        "bank": "diagnostic",
+        "prerequisite": "pg5",
+        "text": "A resident page never appears again. How does OPT rank its next use?",
+        "options": [
+          "At distance zero",
+          "Farther away than every finite next use",
+          "By its most recent past access"
+        ],
+        "answer": 1,
+        "explanation": "No later access will need that page, so eviction is safe.",
+        "feedback": [
+          "Zero would imply an immediate use.",
+          "No later access will need that page, so eviction is safe.",
+          "OPT examines the future, not recency."
+        ]
+      },
+      {
+        "subtopic": "pg6",
+        "bank": "practice",
+        "prerequisite": "pg5",
+        "text": "OPT, two empty frames, references A, B, C, A. How many faults?",
+        "options": [
+          "4",
+          "2",
+          "3"
+        ],
+        "answer": 2,
+        "explanation": "A and B fill, C evicts B because it never returns, then A hits.",
+        "feedback": [
+          "A can stay resident for its final hit.",
+          "The first appearance of C must fault.",
+          "A and B fill, C evicts B because it never returns, then A hits."
+        ]
+      },
+      {
+        "subtopic": "pg6",
+        "bank": "practice",
+        "prerequisite": "pg5",
+        "text": "At a fault, neither resident page will be used again. What is the effect of either OPT victim choice on remaining faults?",
+        "options": [
+          "The remaining fault count is the same.",
+          "Evicting the older page always saves one fault.",
+          "OPT has to refuse the reference."
+        ],
+        "answer": 0,
+        "explanation": "Neither old page can generate a future hit.",
+        "feedback": [
+          "Neither old page can generate a future hit.",
+          "Arrival age cannot help when neither page returns.",
+          "A tie allows either victim and execution can proceed."
+        ]
+      },
+      {
+        "subtopic": "pg6",
+        "bank": "practice",
+        "prerequisite": "pg5",
+        "text": "Which data would let a trace simulator implement exact OPT?",
+        "options": [
+          "Only a bit showing recent use",
+          "The remaining reference string",
+          "Only the order of arrival"
+        ],
+        "answer": 1,
+        "explanation": "The simulator can search ahead for future uses.",
+        "feedback": [
+          "A past reference bit cannot reveal the next future access.",
+          "The simulator can search ahead for future uses.",
+          "Arrival order implements FIFO, not future knowledge."
+        ]
+      },
+      {
+        "subtopic": "pg6",
+        "bank": "reassessment",
+        "prerequisite": "pg5",
+        "text": "Frames [1, 2, 3] receive 4. Remaining references are 1, 3, 1, 2. Which OPT victim?",
+        "options": [
+          "1",
+          "3",
+          "2"
+        ],
+        "answer": 2,
+        "explanation": "Page 2 returns at position four, later than pages 1 and 3.",
+        "feedback": [
+          "Page 1 is the very next reference.",
+          "Page 3 returns before page 2.",
+          "Page 2 returns at position four, later than pages 1 and 3."
+        ]
+      },
+      {
+        "subtopic": "pg6",
+        "bank": "reassessment",
+        "prerequisite": "pg5",
+        "text": "OPT frames [P, Q, R] receive S at the final reference. Use the lowest frame index for ties. Who leaves?",
+        "options": [
+          "P",
+          "Q",
+          "R"
+        ],
+        "answer": 0,
+        "explanation": "All next uses are absent, and P is in frame zero.",
+        "feedback": [
+          "All next uses are absent, and P is in frame zero.",
+          "Q shares the tie, but its frame index is not the lowest.",
+          "The last frame index does not win the given tie-break."
+        ]
+      },
+      {
+        "subtopic": "pg6",
+        "bank": "reassessment",
+        "prerequisite": "pg5",
+        "text": "On one fixed trace, policy X has 11 faults and OPT has 8 with equal empty starting frames. How many faults above the optimal benchmark is X?",
+        "options": [
+          "8",
+          "3",
+          "19"
+        ],
+        "answer": 1,
+        "explanation": "Compare totals under identical conditions: 11 − 8 = 3.",
+        "feedback": [
+          "Eight is the OPT total.",
+          "Compare totals under identical conditions: 11 − 8 = 3.",
+          "The benchmark gap uses subtraction."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pg7",
+    "title": "LRU and its approximation",
+    "lesson": "Least recently used (LRU) evicts the resident page whose latest reference lies farthest in the past. Every hit updates recency. Exact LRU needs a recent-use order or timestamps on accesses. Clock approximates recency using a reference bit per frame and a circular hand. When replacing, clear set bits while advancing; replace the first page found with a cleared bit.",
+    "example": "For two empty frames and A, B, A, C, exact LRU evicts B. The second reference to A makes it newest. For Clock, suppose the hand points to A with bit 1, followed by B with bit 0. On a fault, clear A, advance, and replace B.",
+    "prompt": "Contrast the bookkeeping needed by exact LRU and Clock. Show how each chooses a victim.",
+    "rubric": [
+      "Describe the oldest most-recent access as the exact LRU victim.",
+      "Mention that hits refresh LRU recency.",
+      "Explain Clock’s hand and reference bits, including clearing a set bit before advancing."
+    ],
+    "questions": [
+      {
+        "subtopic": "pg7",
+        "bank": "diagnostic",
+        "prerequisite": "pg6",
+        "text": "Pages A and B are resident. The two latest references were B then A. C faults. Which exact LRU victim?",
+        "options": [
+          "A",
+          "B",
+          "C"
+        ],
+        "answer": 1,
+        "explanation": "A was referenced more recently than B.",
+        "feedback": [
+          "A is the most recently used resident.",
+          "A was referenced more recently than B.",
+          "C is the incoming page and must be loaded."
+        ]
+      },
+      {
+        "subtopic": "pg7",
+        "bank": "diagnostic",
+        "prerequisite": "pg6",
+        "text": "A hit occurs in exact LRU. What bookkeeping changes?",
+        "options": [
+          "The page becomes the oldest arrival.",
+          "Its frame must be emptied.",
+          "The hit page becomes the most recently used."
+        ],
+        "answer": 2,
+        "explanation": "Every reference refreshes the page’s last-use time.",
+        "feedback": [
+          "Arrival time and last use are different.",
+          "A hit requires no eviction.",
+          "Every reference refreshes the page’s last-use time."
+        ]
+      },
+      {
+        "subtopic": "pg7",
+        "bank": "practice",
+        "prerequisite": "pg6",
+        "text": "LRU, two empty frames, trace P, Q, P, R, Q. How many faults?",
+        "options": [
+          "4",
+          "3",
+          "5"
+        ],
+        "answer": 0,
+        "explanation": "P and Q fill, P hits, R evicts Q, and Q faults again.",
+        "feedback": [
+          "P and Q fill, P hits, R evicts Q, and Q faults again.",
+          "The last Q was removed when R arrived.",
+          "The third reference is a hit on P."
+        ]
+      },
+      {
+        "subtopic": "pg7",
+        "bank": "practice",
+        "prerequisite": "pg6",
+        "text": "Clock scans a resident frame with reference bit 1 on a replacement search. What is the usual next step?",
+        "options": [
+          "Increment a full access counter.",
+          "Clear the bit and advance the hand.",
+          "Always evict immediately."
+        ],
+        "answer": 1,
+        "explanation": "A set bit earns a second chance during this sweep.",
+        "feedback": [
+          "Basic Clock uses a single recent-reference bit.",
+          "A set bit earns a second chance during this sweep.",
+          "The basic sweep selects a frame with a cleared bit."
+        ]
+      },
+      {
+        "subtopic": "pg7",
+        "bank": "practice",
+        "prerequisite": "pg6",
+        "text": "Exact LRU last-use times are M=12, N=8, P=15. Which resident is evicted on a fault?",
+        "options": [
+          "M",
+          "P",
+          "N"
+        ],
+        "answer": 2,
+        "explanation": "Time 8 is the oldest last reference.",
+        "feedback": [
+          "M was used after N.",
+          "P has the newest last reference.",
+          "Time 8 is the oldest last reference."
+        ]
+      },
+      {
+        "subtopic": "pg7",
+        "bank": "reassessment",
+        "prerequisite": "pg6",
+        "text": "LRU, three empty frames: X, Y, Z, X, Y, W. Who leaves on W?",
+        "options": [
+          "Z",
+          "X",
+          "Y"
+        ],
+        "answer": 0,
+        "explanation": "Z was last used before the later X and Y accesses.",
+        "feedback": [
+          "Z was last used before the later X and Y accesses.",
+          "The fourth reference refreshes X.",
+          "The fifth reference makes Y newest."
+        ]
+      },
+      {
+        "subtopic": "pg7",
+        "bank": "reassessment",
+        "prerequisite": "pg6",
+        "text": "Clock hand points at frame 0. Pages [A, B, C] have bits [1, 1, 0]. Which page does this scan replace?",
+        "options": [
+          "A",
+          "C",
+          "B"
+        ],
+        "answer": 1,
+        "explanation": "The sweep clears A and B and then finds C with bit zero.",
+        "feedback": [
+          "A receives a second chance on this scan.",
+          "The sweep clears A and B and then finds C with bit zero.",
+          "B also has a set bit and receives a second chance."
+        ]
+      },
+      {
+        "subtopic": "pg7",
+        "bank": "reassessment",
+        "prerequisite": "pg6",
+        "text": "Why can two pages with reference bits both set be difficult for Clock to order by exact recency?",
+        "options": [
+          "Set bits record different exact timestamps.",
+          "Clock never updates reference information.",
+          "One bit records use but not the order of recent accesses."
+        ],
+        "answer": 2,
+        "explanation": "Several access histories produce the same pair of set bits.",
+        "feedback": [
+          "The bit has only two states.",
+          "Accesses set reference bits and scans clear them.",
+          "Several access histories produce the same pair of set bits."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pg8",
+    "title": "Comparing page-fault counts",
+    "lesson": "Compare policies using the same reference string, frame count, and initial frame contents. Build one hit/fault trace per policy and count each absent-page request, including initial fills. Divide faults by the number of references for the fault rate. A lower count on one trace describes that workload; other traces may rank the policies differently.",
+    "example": "Two empty frames, trace A, B, A, C, A. FIFO: fault, fault, hit, fault, fault (4/5). Exact LRU: fault, fault, hit, fault, hit (3/5). OPT also keeps A when C arrives (3/5). The hit on the third request protects A under LRU but does not renew FIFO arrival order.",
+    "prompt": "Compare FIFO and LRU on A, B, A, C, A with two empty frames. Which decision explains the difference in totals?",
+    "rubric": [
+      "Count four FIFO faults and three LRU faults.",
+      "Explain why FIFO evicts A but LRU evicts B when C arrives.",
+      "Connect the final reference to a FIFO fault and an LRU hit."
+    ],
+    "questions": [
+      {
+        "subtopic": "pg8",
+        "bank": "diagnostic",
+        "prerequisite": "pg7",
+        "text": "Which experiment isolates the effect of the replacement policy?",
+        "options": [
+          "Choose a different trace for each policy.",
+          "Give the slower policy one extra frame.",
+          "Use the same trace, capacity, and initial frames for each policy."
+        ],
+        "answer": 2,
+        "explanation": "Holding the workload and initial state fixed makes the policy the varying factor.",
+        "feedback": [
+          "Changing the trace can change the result by itself.",
+          "Capacity would also vary.",
+          "Holding the workload and initial state fixed makes the policy the varying factor."
+        ]
+      },
+      {
+        "subtopic": "pg8",
+        "bank": "diagnostic",
+        "prerequisite": "pg7",
+        "text": "Across 20 accesses, a policy shows 5 faults. What is its fault rate?",
+        "options": [
+          "25%",
+          "75%",
+          "5%"
+        ],
+        "answer": 0,
+        "explanation": "5 divided by 20 is 0.25.",
+        "feedback": [
+          "5 divided by 20 is 0.25.",
+          "That is the hit rate for this trace.",
+          "The count must be divided by the number of references."
+        ]
+      },
+      {
+        "subtopic": "pg8",
+        "bank": "practice",
+        "prerequisite": "pg7",
+        "text": "Two empty frames, trace A, B, A, C, A. Which pair of fault counts is correct?",
+        "options": [
+          "FIFO 3, LRU 4",
+          "FIFO 4, LRU 3",
+          "FIFO 2, LRU 2"
+        ],
+        "answer": 1,
+        "explanation": "FIFO evicts A on C, while LRU keeps it for the last reference.",
+        "feedback": [
+          "This reverses the effect of the middle A hit.",
+          "FIFO evicts A on C, while LRU keeps it for the last reference.",
+          "Three distinct pages already require at least three first-use faults."
+        ]
+      },
+      {
+        "subtopic": "pg8",
+        "bank": "practice",
+        "prerequisite": "pg7",
+        "text": "Two empty frames, trace J, K, J, K. How do FIFO, OPT, and LRU compare?",
+        "options": [
+          "Only OPT has zero faults.",
+          "FIFO faults on all four.",
+          "All have two faults."
+        ],
+        "answer": 2,
+        "explanation": "The two distinct pages fit for the whole trace after the initial fills.",
+        "feedback": [
+          "OPT must also load both first references.",
+          "FIFO does not evict when both pages fit.",
+          "The two distinct pages fit for the whole trace after the initial fills."
+        ]
+      },
+      {
+        "subtopic": "pg8",
+        "bank": "practice",
+        "prerequisite": "pg7",
+        "text": "A report lists 9 faults for FIFO and 7 for LRU on a 14-reference trace. How many more hits did LRU have?",
+        "options": [
+          "2",
+          "7",
+          "0"
+        ],
+        "answer": 0,
+        "explanation": "There are 5 FIFO hits and 7 LRU hits, a difference of two.",
+        "feedback": [
+          "There are 5 FIFO hits and 7 LRU hits, a difference of two.",
+          "Seven is the total number of LRU hits.",
+          "Fewer faults imply more hits on the same number of references."
+        ]
+      },
+      {
+        "subtopic": "pg8",
+        "bank": "reassessment",
+        "prerequisite": "pg7",
+        "text": "One empty frame, trace A, B, A. Which fault totals should a simulator report?",
+        "options": [
+          "FIFO 3, OPT 2, LRU 3",
+          "FIFO 3, OPT 3, LRU 3",
+          "FIFO 2, OPT 2, LRU 2"
+        ],
+        "answer": 1,
+        "explanation": "With one frame and alternating pages, every access faults and the victim choice is forced.",
+        "feedback": [
+          "Even OPT cannot keep A while B occupies the only frame.",
+          "With one frame and alternating pages, every access faults and the victim choice is forced.",
+          "The final A must be reloaded."
+        ]
+      },
+      {
+        "subtopic": "pg8",
+        "bank": "reassessment",
+        "prerequisite": "pg7",
+        "text": "Two empty frames, trace A, B, C, A, B. What are FIFO and OPT fault counts?",
+        "options": [
+          "FIFO 4, OPT 3",
+          "FIFO 5, OPT 5",
+          "FIFO 5, OPT 4"
+        ],
+        "answer": 2,
+        "explanation": "FIFO evicts A then B and faults on every access. OPT keeps A for its immediate return, then reloads B.",
+        "feedback": [
+          "Neither policy can keep both A and B while loading C.",
+          "OPT can keep A for the fourth access.",
+          "FIFO evicts A then B and faults on every access. OPT keeps A for its immediate return, then reloads B."
+        ]
+      },
+      {
+        "subtopic": "pg8",
+        "bank": "reassessment",
+        "prerequisite": "pg7",
+        "text": "A 10-reference trace gives four faults for each of two policies. What can you conclude from the totals alone?",
+        "options": [
+          "Both have a 40% fault rate on this trace.",
+          "Both evicted the same pages at every step.",
+          "Both have identical rates on every workload."
+        ],
+        "answer": 0,
+        "explanation": "Equal counts and equal trace length imply equal rates.",
+        "feedback": [
+          "Equal counts and equal trace length imply equal rates.",
+          "Different eviction decisions can lead to equal totals.",
+          "This measurement describes only the given trace."
+        ]
+      }
+    ]
+  }
+]

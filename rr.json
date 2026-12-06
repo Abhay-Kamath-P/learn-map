@@ -1,0 +1,1266 @@
+[
+  {
+    "id": "rr1",
+    "title": "Process states",
+    "lesson": "A running process has the CPU. A ready process can run as soon as a core becomes free. A blocked process is waiting for an event such as disk input. On a single core, many processes can be ready, but only one runs at a time. A completed process leaves the scheduling cycle.",
+    "example": "An editor requests a disk read while compiling runs are queued. The editor moves from running to blocked. When the read finishes, it becomes ready. Only a later dispatch makes it running.",
+    "prompt": "Trace the state of an editor from requesting disk input through receiving its next CPU turn.",
+    "rubric": [
+      "Running becomes blocked on the I/O request.",
+      "Completion makes the editor ready.",
+      "Dispatch changes ready to running."
+    ],
+    "questions": [
+      {
+        "id": "rr1-q1",
+        "subtopic": "rr1",
+        "followup": null,
+        "text": "A process can execute but another process owns the only CPU. What is its state?",
+        "options": [
+          "Blocked",
+          "Ready",
+          "Running"
+        ],
+        "answer": 1,
+        "explanation": "A ready process has everything it needs except a CPU turn.",
+        "feedback": [
+          "Blocked processes are waiting for an event besides CPU availability.",
+          "A ready process has everything it needs except a CPU turn.",
+          "Only the current CPU owner is running."
+        ]
+      },
+      {
+        "id": "rr1-q2",
+        "subtopic": "rr1",
+        "followup": null,
+        "text": "A running task requests a disk read and must wait. Which transition occurs?",
+        "options": [
+          "Running to ready",
+          "Blocked to ready",
+          "Running to blocked"
+        ],
+        "answer": 2,
+        "explanation": "The unfinished disk operation prevents the task from executing.",
+        "feedback": [
+          "A ready task could continue immediately if dispatched.",
+          "That transition occurs when the read completes.",
+          "The unfinished disk operation prevents the task from executing."
+        ]
+      },
+      {
+        "id": "rr1-q3",
+        "subtopic": "rr1",
+        "followup": null,
+        "text": "Which process may a scheduler dispatch now?",
+        "options": [
+          "One waiting only for CPU time",
+          "One waiting for a keyboard event",
+          "One that has exited"
+        ],
+        "answer": 0,
+        "explanation": "Only a ready process is eligible for dispatch.",
+        "feedback": [
+          "Only a ready process is eligible for dispatch.",
+          "The keyboard event must occur first.",
+          "An exited process has no remaining execution."
+        ]
+      },
+      {
+        "id": "rr1-q4",
+        "subtopic": "rr1",
+        "followup": null,
+        "text": "A timer interrupts an unfinished CPU-bound task. No I/O is pending. Where can it go?",
+        "options": [
+          "Blocked",
+          "Terminated",
+          "Ready"
+        ],
+        "answer": 2,
+        "explanation": "Preemption takes the CPU away while leaving the task runnable.",
+        "feedback": [
+          "A timer interrupt does not create an I/O dependency.",
+          "The task still has work remaining.",
+          "Preemption takes the CPU away while leaving the task runnable."
+        ]
+      },
+      {
+        "id": "rr1-q5",
+        "subtopic": "rr1",
+        "followup": null,
+        "text": "One core has four runnable processes. At most how many are running simultaneously?",
+        "options": [
+          "One",
+          "Four",
+          "Zero"
+        ],
+        "answer": 0,
+        "explanation": "A single core executes one process at a time in this model.",
+        "feedback": [
+          "A single core executes one process at a time in this model.",
+          "Runnable includes tasks still waiting for a turn.",
+          "An available core can execute a runnable task."
+        ]
+      },
+      {
+        "id": "rr1-q6",
+        "subtopic": "rr1",
+        "followup": null,
+        "text": "A sleeping process's timer has yet to expire. Which state describes it?",
+        "options": [
+          "Ready",
+          "Blocked",
+          "Running"
+        ],
+        "answer": 1,
+        "explanation": "A sleeping task waits on an event, the expiry of its sleep timer.",
+        "feedback": [
+          "The unfinished sleep prevents execution.",
+          "A sleeping task waits on an event, the expiry of its sleep timer.",
+          "A sleeping task has yielded its CPU."
+        ]
+      },
+      {
+        "id": "rr1-q7",
+        "subtopic": "rr1",
+        "followup": null,
+        "text": "Which action turns a ready process into a running one?",
+        "options": [
+          "Finishing an I/O request",
+          "Increasing its memory allocation",
+          "Dispatch onto a core"
+        ],
+        "answer": 2,
+        "explanation": "Dispatch hands the CPU to a selected ready process.",
+        "feedback": [
+          "I/O completion makes the process eligible.",
+          "Memory allocation alone does not assign CPU time.",
+          "Dispatch hands the CPU to a selected ready process."
+        ]
+      },
+      {
+        "id": "rr1-q8",
+        "subtopic": "rr1",
+        "followup": null,
+        "text": "A running program finishes its final instruction and exits. What happens next?",
+        "options": [
+          "It joins the ready queue",
+          "It becomes terminated",
+          "It waits for I/O"
+        ],
+        "answer": 1,
+        "explanation": "A terminated process will receive no further scheduled turns.",
+        "feedback": [
+          "There is no remaining CPU work to schedule.",
+          "A terminated process will receive no further scheduled turns.",
+          "Exit is completion, not an I/O request."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "rr2",
+    "title": "I/O completion and dispatch",
+    "lesson": "When I/O finishes, the operating system wakes the blocked process and puts it in the ready queue. In ordinary Round Robin, a wake-up alone does not interrupt the current turn. Dispatch selects the head of the ready queue when the CPU can take another task.",
+    "example": "P runs, Q is ready and R waits for disk. R's disk completes midway through P's slice. R joins behind Q. When P later finishes, Q is dispatched and R remains ready.",
+    "prompt": "Explain what happens when a disk read completes while another process is midway through its Round Robin turn.",
+    "rubric": [
+      "The waiting process changes from blocked to ready.",
+      "It joins the tail of the ready queue.",
+      "It waits for dispatch while the running process can finish its turn."
+    ],
+    "questions": [
+      {
+        "id": "rr2-q1",
+        "subtopic": "rr2",
+        "followup": "rr1",
+        "text": "P is running. Q's disk request completes. In ordinary RR, what happens to Q first?",
+        "options": [
+          "Q immediately takes P's CPU",
+          "Q terminates",
+          "Q enters the ready queue"
+        ],
+        "answer": 2,
+        "explanation": "The completion event wakes Q and makes it eligible for dispatch.",
+        "feedback": [
+          "I/O completion alone does not preempt P.",
+          "Finishing an I/O request is distinct from finishing a program.",
+          "The completion event wakes Q and makes it eligible for dispatch."
+        ]
+      },
+      {
+        "id": "rr2-q2",
+        "subtopic": "rr2",
+        "followup": "rr1",
+        "text": "The CPU is idle when the only blocked task wakes. What can the dispatcher do?",
+        "options": [
+          "Dispatch the newly ready task",
+          "Wait for a quantum to expire",
+          "Return the task to blocked"
+        ],
+        "answer": 0,
+        "explanation": "A newly ready process can be dispatched onto an idle core.",
+        "feedback": [
+          "A newly ready process can be dispatched onto an idle core.",
+          "An idle CPU has no active process quantum.",
+          "Its awaited event has occurred."
+        ]
+      },
+      {
+        "id": "rr2-q3",
+        "subtopic": "rr2",
+        "followup": "rr1",
+        "text": "A sends a blocking read request while B is ready. Which task should use the CPU next?",
+        "options": [
+          "A",
+          "B",
+          "Neither until the read finishes"
+        ],
+        "answer": 1,
+        "explanation": "The scheduler can give the CPU to B while A waits.",
+        "feedback": [
+          "A must wait until the blocking read completes.",
+          "The scheduler can give the CPU to B while A waits.",
+          "B can execute while the device works."
+        ]
+      },
+      {
+        "id": "rr2-q4",
+        "subtopic": "rr2",
+        "followup": "rr1",
+        "text": "Which event specifically changes blocked to ready?",
+        "options": [
+          "Completion of the awaited event",
+          "Dispatch",
+          "Quantum expiry"
+        ],
+        "answer": 0,
+        "explanation": "The blocked task becomes runnable once its dependency is satisfied.",
+        "feedback": [
+          "The blocked task becomes runnable once its dependency is satisfied.",
+          "Dispatch changes ready to running.",
+          "Expiry of an unfinished CPU turn changes running to ready."
+        ]
+      },
+      {
+        "id": "rr2-q5",
+        "subtopic": "rr2",
+        "followup": "rr1",
+        "text": "C is the only ready process. D's I/O completes while B runs. Who heads the ready queue?",
+        "options": [
+          "D",
+          "C",
+          "B"
+        ],
+        "answer": 1,
+        "explanation": "Normal RR appends a woken task behind existing ready processes.",
+        "feedback": [
+          "D joins after the already waiting C.",
+          "Normal RR appends a woken task behind existing ready processes.",
+          "B is currently running and outside the ready queue."
+        ]
+      },
+      {
+        "id": "rr2-q6",
+        "subtopic": "rr2",
+        "followup": "rr1",
+        "text": "X finishes I/O while Y still has three units left in its current slice. No other event occurs. Who keeps the core?",
+        "options": [
+          "X",
+          "Neither",
+          "Y"
+        ],
+        "answer": 2,
+        "explanation": "Y can continue until it blocks, completes or exhausts its slice.",
+        "feedback": [
+          "Wake-up is not immediate dispatch under ordinary RR.",
+          "Y remains runnable and already owns the core.",
+          "Y can continue until it blocks, completes or exhausts its slice."
+        ]
+      },
+      {
+        "id": "rr2-q7",
+        "subtopic": "rr2",
+        "followup": "rr1",
+        "text": "A disk interrupt marks R runnable. Which further event gives R CPU time?",
+        "options": [
+          "R is selected and dispatched",
+          "A second disk interrupt occurs",
+          "R's own quantum expires"
+        ],
+        "answer": 0,
+        "explanation": "Runnable status is eligibility. Dispatch starts the actual CPU turn.",
+        "feedback": [
+          "Runnable status is eligibility. Dispatch starts the actual CPU turn.",
+          "R's I/O has already completed.",
+          "R cannot use up a CPU slice before running."
+        ]
+      },
+      {
+        "id": "rr2-q8",
+        "subtopic": "rr2",
+        "followup": "rr1",
+        "text": "The only process blocks and the ready queue is empty. Until an event makes work ready, the CPU is what?",
+        "options": [
+          "Running the blocked process",
+          "Running the last process to exit",
+          "Idle"
+        ],
+        "answer": 2,
+        "explanation": "With no ready process or running task, the core has no schedulable work.",
+        "feedback": [
+          "The missing event prevents it from executing.",
+          "A finished process has no next turn.",
+          "With no ready process or running task, the core has no schedulable work."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "rr3",
+    "title": "Ready-queue ordering",
+    "lesson": "Read a ready queue from head to tail. Dispatch removes the head. A newly arrived or newly awakened process joins the tail. The running process sits outside the queue until a later event returns it. A shorter burst does not let a newcomer skip ahead in Round Robin.",
+    "example": "The queue starts [B, C] while A runs. D arrives, giving [B, C, D]. A finishes. Dispatch removes B, leaving [C, D].",
+    "prompt": "Given a running process A, ready queue [B, C], and a new arrival D, explain who runs when A finishes.",
+    "rubric": [
+      "D joins behind C.",
+      "B is selected from the head.",
+      "The remaining ready order is C then D."
+    ],
+    "questions": [
+      {
+        "id": "rr3-q1",
+        "subtopic": "rr3",
+        "followup": "rr2",
+        "text": "The ready queue is [L, M] from head to tail. N arrives. Who gets the next dispatch?",
+        "options": [
+          "L",
+          "N",
+          "M"
+        ],
+        "answer": 0,
+        "explanation": "RR removes the head for dispatch and appends arrivals at the tail.",
+        "feedback": [
+          "RR removes the head for dispatch and appends arrivals at the tail.",
+          "An arrival joins behind waiting tasks.",
+          "M is behind L."
+        ]
+      },
+      {
+        "id": "rr3-q2",
+        "subtopic": "rr3",
+        "followup": "rr2",
+        "text": "P runs while the queue is [Q, R]. Which process is outside the ready queue?",
+        "options": [
+          "Q",
+          "P",
+          "R"
+        ],
+        "answer": 1,
+        "explanation": "A running task is not simultaneously waiting for dispatch.",
+        "feedback": [
+          "Q is waiting at the head.",
+          "A running task is not simultaneously waiting for dispatch.",
+          "R is waiting behind Q."
+        ]
+      },
+      {
+        "id": "rr3-q3",
+        "subtopic": "rr3",
+        "followup": "rr2",
+        "text": "Queue [A, B, C] loses its head to dispatch. What remains?",
+        "options": [
+          "[A, B]",
+          "[C, B]",
+          "[B, C]"
+        ],
+        "answer": 2,
+        "explanation": "Removing A preserves the order of B and C.",
+        "feedback": [
+          "That removes the tail instead of the head.",
+          "Dispatch does not reverse waiting order.",
+          "Removing A preserves the order of B and C."
+        ]
+      },
+      {
+        "id": "rr3-q4",
+        "subtopic": "rr3",
+        "followup": "rr2",
+        "text": "M arrives before N while the core is busy and the queue is empty. What is the waiting order?",
+        "options": [
+          "[N, M]",
+          "[M, N]",
+          "[N] only"
+        ],
+        "answer": 1,
+        "explanation": "Enqueuing at the tail preserves arrival order.",
+        "feedback": [
+          "N arrived second.",
+          "Enqueuing at the tail preserves arrival order.",
+          "A later arrival does not displace an earlier waiting task."
+        ]
+      },
+      {
+        "id": "rr3-q5",
+        "subtopic": "rr3",
+        "followup": "rr2",
+        "text": "A long task is at the head and a shorter task joins the tail. Under RR who is dispatched first?",
+        "options": [
+          "The short task",
+          "Whichever has used more CPU",
+          "The long task"
+        ],
+        "answer": 2,
+        "explanation": "Round Robin uses queue position for the next turn.",
+        "feedback": [
+          "Shortest-job-first uses length as a priority.",
+          "Historical CPU use does not select the RR head.",
+          "Round Robin uses queue position for the next turn."
+        ]
+      },
+      {
+        "id": "rr3-q6",
+        "subtopic": "rr3",
+        "followup": "rr2",
+        "text": "W runs, X waits and Y wakes from I/O. W then finishes. What is the immediate dispatch order if X and Y each finish in one turn?",
+        "options": [
+          "X then Y",
+          "Y then X",
+          "W then X"
+        ],
+        "answer": 0,
+        "explanation": "X was already waiting when Y joined the tail.",
+        "feedback": [
+          "X was already waiting when Y joined the tail.",
+          "Waking places Y behind X.",
+          "W finished before the next dispatch."
+        ]
+      },
+      {
+        "id": "rr3-q7",
+        "subtopic": "rr3",
+        "followup": "rr2",
+        "text": "Queue [S, T] dispatches S, then U arrives during S's turn. What is the waiting queue now?",
+        "options": [
+          "[S, T, U]",
+          "[T, U]",
+          "[U, T]"
+        ],
+        "answer": 1,
+        "explanation": "T stays at the head while U joins behind it.",
+        "feedback": [
+          "S has left the queue to run.",
+          "T stays at the head while U joins behind it.",
+          "U joins at the tail."
+        ]
+      },
+      {
+        "id": "rr3-q8",
+        "subtopic": "rr3",
+        "followup": "rr2",
+        "text": "Three jobs arrive together on an idle core. The stated arrival tie order is C, A, B. Who runs first?",
+        "options": [
+          "C",
+          "A",
+          "B"
+        ],
+        "answer": 0,
+        "explanation": "The tie order puts C at the head before the first dispatch.",
+        "feedback": [
+          "The tie order puts C at the head before the first dispatch.",
+          "Alphabetical order does not override the stated tie rule.",
+          "B is last in the stated tie order."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "rr4",
+    "title": "Preemption and time quantum",
+    "lesson": "The quantum is the maximum continuous CPU time for one turn. A turn lasts the smaller of the quantum and the remaining CPU burst. Completion removes a process. An unfinished runnable process goes to the tail after using its quantum. A process can also yield early for I/O.",
+    "example": "P needs 5 ticks, Q needs 1, both arrive at zero in P,Q order. With quantum 2 and zero switching time, P runs 0–2, Q runs 2–3 and exits, then P runs 3–5 and 5–6.",
+    "prompt": "Describe P's first turn when it needs five ticks, the quantum is two and another task is ready.",
+    "rubric": [
+      "P executes for two ticks.",
+      "Three ticks of P's burst remain.",
+      "P returns to the tail, giving the waiting task its turn."
+    ],
+    "questions": [
+      {
+        "id": "rr4-q1",
+        "subtopic": "rr4",
+        "followup": "rr3",
+        "text": "A busy task still needs CPU time when its quantum expires. A peer is ready. What happens?",
+        "options": [
+          "The task runs until its burst finishes",
+          "The task rejoins the tail and the peer runs",
+          "The task becomes I/O-blocked"
+        ],
+        "answer": 1,
+        "explanation": "A quantum bounds each uninterrupted turn when other tasks are waiting.",
+        "feedback": [
+          "That would bypass quantum expiry.",
+          "A quantum bounds each uninterrupted turn when other tasks are waiting.",
+          "No blocking operation occurred."
+        ]
+      },
+      {
+        "id": "rr4-q2",
+        "subtopic": "rr4",
+        "followup": "rr3",
+        "text": "The quantum is 4 ticks and the entire remaining burst is 2. How long is this final turn?",
+        "options": [
+          "4 ticks",
+          "6 ticks",
+          "2 ticks"
+        ],
+        "answer": 2,
+        "explanation": "The turn ends after the smaller of remaining burst and quantum.",
+        "feedback": [
+          "The task exits when its work ends.",
+          "A turn does not add burst length to quantum.",
+          "The turn ends after the smaller of remaining burst and quantum."
+        ]
+      },
+      {
+        "id": "rr4-q3",
+        "subtopic": "rr4",
+        "followup": "rr3",
+        "text": "A CPU-only task needs 7 ticks. With quantum 3, how many turns does its burst require?",
+        "options": [
+          "3 turns",
+          "2 turns",
+          "7 turns"
+        ],
+        "answer": 0,
+        "explanation": "The turn lengths are 3, 3 and 1.",
+        "feedback": [
+          "The turn lengths are 3, 3 and 1.",
+          "Two slices supply only six ticks.",
+          "Each turn may supply up to three ticks."
+        ]
+      },
+      {
+        "id": "rr4-q4",
+        "subtopic": "rr4",
+        "followup": "rr3",
+        "text": "A process blocks for I/O after one tick of a five-tick slice. What can happen to the core immediately?",
+        "options": [
+          "It must idle for four ticks",
+          "The blocked task keeps running",
+          "Another ready process can run"
+        ],
+        "answer": 2,
+        "explanation": "A quantum is a maximum, and blocking can end a turn earlier.",
+        "feedback": [
+          "Unused time in a slice is not reserved.",
+          "The I/O request prevents CPU execution.",
+          "A quantum is a maximum, and blocking can end a turn earlier."
+        ]
+      },
+      {
+        "id": "rr4-q5",
+        "subtopic": "rr4",
+        "followup": "rr3",
+        "text": "A task finishes exactly as its quantum ends. Which action is appropriate?",
+        "options": [
+          "Remove the finished task",
+          "Append it for one empty turn",
+          "Block it until the next tick"
+        ],
+        "answer": 0,
+        "explanation": "Requeueing requires remaining runnable work.",
+        "feedback": [
+          "Requeueing requires remaining runnable work.",
+          "A completed task needs no more service.",
+          "Completion is independent of further events."
+        ]
+      },
+      {
+        "id": "rr4-q6",
+        "subtopic": "rr4",
+        "followup": "rr3",
+        "text": "A burst of 9 starts a turn with quantum 4. How much remains immediately after that turn?",
+        "options": [
+          "4 ticks",
+          "5 ticks",
+          "9 ticks"
+        ],
+        "answer": 1,
+        "explanation": "Subtract the four executed ticks from nine.",
+        "feedback": [
+          "Four is the time just consumed.",
+          "Subtract the four executed ticks from nine.",
+          "Execution reduces the remaining work."
+        ]
+      },
+      {
+        "id": "rr4-q7",
+        "subtopic": "rr4",
+        "followup": "rr3",
+        "text": "With quantum 2, what are the turn lengths for an uninterrupted series of turns serving a 5-tick CPU burst?",
+        "options": [
+          "2, 3",
+          "2, 2, 2",
+          "2, 2, 1"
+        ],
+        "answer": 2,
+        "explanation": "Two full slices leave one tick for the last turn.",
+        "feedback": [
+          "The second turn would exceed the quantum.",
+          "That would execute six ticks for a five-tick burst.",
+          "Two full slices leave one tick for the last turn."
+        ]
+      },
+      {
+        "id": "rr4-q8",
+        "subtopic": "rr4",
+        "followup": "rr3",
+        "text": "A lone runnable task reaches quantum expiry with work left. Can it be selected again immediately?",
+        "options": [
+          "No, it must wait for an arrival",
+          "Yes, it is the only eligible task",
+          "No, it becomes blocked"
+        ],
+        "answer": 1,
+        "explanation": "After requeueing, the lone task is also the queue head.",
+        "feedback": [
+          "An idle core need not wait for a different task.",
+          "After requeueing, the lone task is also the queue head.",
+          "Expiry does not create an external dependency."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "rr5",
+    "title": "Queue rotation with arrivals",
+    "lesson": "Build a timeline of arrivals, completions and slice boundaries. Keep the waiting queue separate from the running task. For this path, simultaneous arrivals use their listed order. At a boundary, enqueue arrivals before requeueing an unfinished runner. Assume one core, CPU-only jobs and zero switching time unless stated.",
+    "example": "With quantum 2, A arrives at 0 needing 4, B at 1 needing 1, and C at 2 needing 1. A runs 0–2. B is waiting, C arrives at 2, then A rejoins. The queue is [B, C, A], so B runs 2–3, C 3–4, and A 4–6.",
+    "prompt": "Explain the queue just before dispatch at time 2 in the worked example. State the boundary tie rule.",
+    "rubric": [
+      "B already waits after arriving at time 1.",
+      "C joins before the expired runner at the boundary.",
+      "A has remaining work, so the order is B, C, A."
+    ],
+    "questions": [
+      {
+        "id": "rr5-q1",
+        "subtopic": "rr5",
+        "followup": "rr4",
+        "text": "A runs 0–2 and remains unfinished. B arrives at 1; C at 2. Enqueue boundary arrivals before requeue. What is the queue just before dispatch at 2?",
+        "options": [
+          "[B, A, C]",
+          "[A, B, C]",
+          "[B, C, A]"
+        ],
+        "answer": 2,
+        "explanation": "B was waiting, C arrives at the boundary and A is requeued last.",
+        "feedback": [
+          "This puts A ahead of the boundary arrival.",
+          "The expired runner joins the tail.",
+          "B was waiting, C arrives at the boundary and A is requeued last."
+        ]
+      },
+      {
+        "id": "rr5-q2",
+        "subtopic": "rr5",
+        "followup": "rr4",
+        "text": "Q is the only waiting task when P expires unfinished. There are no arrivals. Which task gets the next turn?",
+        "options": [
+          "Q",
+          "P",
+          "Neither until an arrival"
+        ],
+        "answer": 0,
+        "explanation": "Expiry rotates P behind the current queue.",
+        "feedback": [
+          "Expiry rotates P behind the current queue.",
+          "P joins behind the waiting Q.",
+          "Q is already runnable."
+        ]
+      },
+      {
+        "id": "rr5-q3",
+        "subtopic": "rr5",
+        "followup": "rr4",
+        "text": "P and Q arrive at 0 in that order with bursts 3 and 1. With quantum 2 and no overhead, when does Q first run?",
+        "options": [
+          "Time 3",
+          "Time 2",
+          "Time 0"
+        ],
+        "answer": 1,
+        "explanation": "P consumes its two-tick turn and Q is already waiting.",
+        "feedback": [
+          "P is preempted before completing.",
+          "P consumes its two-tick turn and Q is already waiting.",
+          "The tie order puts P first."
+        ]
+      },
+      {
+        "id": "rr5-q4",
+        "subtopic": "rr5",
+        "followup": "rr4",
+        "text": "A runner finishes at time 4 and B arrives then. The queue was empty. Who is eligible immediately after the boundary?",
+        "options": [
+          "B only",
+          "The finished runner only",
+          "Both B and the runner"
+        ],
+        "answer": 0,
+        "explanation": "B arrives ready and the finished runner leaves.",
+        "feedback": [
+          "B arrives ready and the finished runner leaves.",
+          "Completed work is never requeued.",
+          "The runner has no remaining CPU work."
+        ]
+      },
+      {
+        "id": "rr5-q5",
+        "subtopic": "rr5",
+        "followup": "rr4",
+        "text": "X runs while [Y, Z] wait. W arrives midway and X later expires unfinished. What is the order before the next dispatch?",
+        "options": [
+          "[W, Y, Z, X]",
+          "[Y, Z, W, X]",
+          "[Y, Z, X, W]"
+        ],
+        "answer": 1,
+        "explanation": "W enters the tail during the turn, then X joins behind W.",
+        "feedback": [
+          "An arrival cannot skip Y and Z.",
+          "W enters the tail during the turn, then X joins behind W.",
+          "W arrived before X expired."
+        ]
+      },
+      {
+        "id": "rr5-q6",
+        "subtopic": "rr5",
+        "followup": "rr4",
+        "text": "A starts at 0, needs 4 and runs with quantum 2. B arrives exactly at time 2. With arrivals before requeue, who runs at 2?",
+        "options": [
+          "A",
+          "Neither",
+          "B"
+        ],
+        "answer": 2,
+        "explanation": "B enters before unfinished A returns to the tail.",
+        "feedback": [
+          "The boundary rule gives B an earlier queue position.",
+          "There are runnable jobs.",
+          "B enters before unfinished A returns to the tail."
+        ]
+      },
+      {
+        "id": "rr5-q7",
+        "subtopic": "rr5",
+        "followup": "rr4",
+        "text": "P runs 0–3. R arrives at 2 and Q at 1. No other task waits. P expires unfinished at 3. What is the next head?",
+        "options": [
+          "Q",
+          "R",
+          "P"
+        ],
+        "answer": 0,
+        "explanation": "Processing arrivals chronologically gives Q, R, P.",
+        "feedback": [
+          "Processing arrivals chronologically gives Q, R, P.",
+          "R arrived after Q.",
+          "P is requeued behind both arrivals."
+        ]
+      },
+      {
+        "id": "rr5-q8",
+        "subtopic": "rr5",
+        "followup": "rr4",
+        "text": "Quantum 1, bursts A=2 and B=2, both at 0 in A,B order, zero overhead. Which turn sequence finishes them?",
+        "options": [
+          "A, A, B, B",
+          "A, B, B, A",
+          "A, B, A, B"
+        ],
+        "answer": 2,
+        "explanation": "Each of the first two runners has one tick left and rejoins the tail.",
+        "feedback": [
+          "A must rotate behind B after its first tick.",
+          "B must rotate behind A after its first tick.",
+          "Each of the first two runners has one tick left and rejoins the tail."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "rr6",
+    "title": "Gantt charts",
+    "lesson": "A scheduling Gantt chart shows which process owns the CPU over each interval. A bar labeled A from 2 to 5 accounts for three ticks of A's burst. Record idle gaps when the queue is empty. Read first start and final completion from the edges of a process's first and last bars.",
+    "example": "A and B arrive at 0 in that order, with bursts 3 and 2, quantum 2, no switching cost. The chart is A [0,2), B [2,4), A [4,5). A receives 2 + 1 = 3 ticks and completes at 5.",
+    "prompt": "Reconstruct the chart in the example and use the segment lengths to check that A gets exactly its requested service.",
+    "rubric": [
+      "A runs from 0 to 2.",
+      "B runs from 2 to 4 before A's final turn.",
+      "A runs 4 to 5, for three ticks of A service overall."
+    ],
+    "questions": [
+      {
+        "id": "rr6-q1",
+        "subtopic": "rr6",
+        "followup": "rr5",
+        "text": "A Gantt bar runs from time 3 up to time 7. How much service does it represent?",
+        "options": [
+          "4 ticks",
+          "7 ticks",
+          "10 ticks"
+        ],
+        "answer": 0,
+        "explanation": "Elapsed service equals end time minus start time.",
+        "feedback": [
+          "Elapsed service equals end time minus start time.",
+          "Seven is the ending timestamp.",
+          "Additive timestamps do not give duration."
+        ]
+      },
+      {
+        "id": "rr6-q2",
+        "subtopic": "rr6",
+        "followup": "rr5",
+        "text": "A chart shows P [0,2), Q [2,3), P [3,5). When does P complete its burst if these are all its turns?",
+        "options": [
+          "2",
+          "5",
+          "4"
+        ],
+        "answer": 1,
+        "explanation": "Completion occurs at the right edge of P's final bar.",
+        "feedback": [
+          "P has another turn after the first boundary.",
+          "Completion occurs at the right edge of P's final bar.",
+          "Four is P's total service, not its finish time."
+        ]
+      },
+      {
+        "id": "rr6-q3",
+        "subtopic": "rr6",
+        "followup": "rr5",
+        "text": "The queue is empty from 4 until an arrival at 7. What goes on the single-core chart for [4,7)?",
+        "options": [
+          "The most recent runner",
+          "The future arrival",
+          "Idle"
+        ],
+        "answer": 2,
+        "explanation": "The idle interval preserves elapsed wall-clock time.",
+        "feedback": [
+          "An empty runnable set leaves no process to execute.",
+          "That process is unavailable until time 7.",
+          "The idle interval preserves elapsed wall-clock time."
+        ]
+      },
+      {
+        "id": "rr6-q4",
+        "subtopic": "rr6",
+        "followup": "rr5",
+        "text": "P runs [1,3) and [6,7). What is P's total CPU service?",
+        "options": [
+          "6 ticks",
+          "3 ticks",
+          "7 ticks"
+        ],
+        "answer": 1,
+        "explanation": "P receives two ticks in its first bar and one in its last.",
+        "feedback": [
+          "The span from 1 to 7 includes waiting.",
+          "P receives two ticks in its first bar and one in its last.",
+          "The end timestamp includes time spent outside execution."
+        ]
+      },
+      {
+        "id": "rr6-q5",
+        "subtopic": "rr6",
+        "followup": "rr5",
+        "text": "Q's first bar is [5,7) and its second is [9,10). What timestamp is Q's first start?",
+        "options": [
+          "7",
+          "9",
+          "5"
+        ],
+        "answer": 2,
+        "explanation": "Read the left edge of the earliest bar labeled Q.",
+        "feedback": [
+          "Seven ends the first turn.",
+          "Nine starts Q's second turn.",
+          "Read the left edge of the earliest bar labeled Q."
+        ]
+      },
+      {
+        "id": "rr6-q6",
+        "subtopic": "rr6",
+        "followup": "rr5",
+        "text": "With no switching overhead, A ends at 3 and B runs immediately for two ticks. Which interval labels B?",
+        "options": [
+          "[3,5)",
+          "[4,6)",
+          "[3,6)"
+        ],
+        "answer": 0,
+        "explanation": "B starts exactly at 3 and the right edge is 3 + 2.",
+        "feedback": [
+          "B starts exactly at 3 and the right edge is 3 + 2.",
+          "Starting at 4 inserts an unrequested idle tick.",
+          "This interval lasts three ticks."
+        ]
+      },
+      {
+        "id": "rr6-q7",
+        "subtopic": "rr6",
+        "followup": "rr5",
+        "text": "P needs 4 ticks, Q needs 1, both arrive at 0 in P,Q order. Quantum is 3 and switching is free. Which chart is correct?",
+        "options": [
+          "P [0,4), Q [4,5)",
+          "P [0,3), Q [3,4), P [4,5)",
+          "Q [0,1), P [1,5)"
+        ],
+        "answer": 1,
+        "explanation": "P has one tick left after its first turn and queues behind Q.",
+        "feedback": [
+          "The first turn exceeds the quantum.",
+          "P has one tick left after its first turn and queues behind Q.",
+          "This violates both the arrival tie order and the slice limit."
+        ]
+      },
+      {
+        "id": "rr6-q8",
+        "subtopic": "rr6",
+        "followup": "rr5",
+        "text": "A single-core trace shows A [0,3) and B [2,4) as simultaneous CPU service. What is inconsistent?",
+        "options": [
+          "The bars overlap on one core",
+          "The durations differ",
+          "A begins at zero"
+        ],
+        "answer": 0,
+        "explanation": "Both bars claim ownership over the interval [2,3).",
+        "feedback": [
+          "Both bars claim ownership over the interval [2,3).",
+          "Different turn lengths are allowed.",
+          "Zero is a valid start time."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "rr7",
+    "title": "Waiting, turnaround, and response time",
+    "lesson": "Response time measures arrival to first dispatch. Turnaround runs from arrival to completion. Waiting time adds all intervals spent ready. For CPU-only jobs with zero overhead, waiting equals turnaround minus CPU service. If a process blocks, subtract its blocked time as well when using this identity.",
+    "example": "B arrives at 1, runs [2,4) and [6,7), then exits. Its response is 2 − 1 = 1, turnaround is 7 − 1 = 6, and CPU-only waiting is 6 − 3 = 3. The waiting intervals are [1,2) and [4,6).",
+    "prompt": "Use B's trace in the example to distinguish first response, total turnaround and time in the ready queue.",
+    "rubric": [
+      "Response uses first start minus arrival, giving one tick.",
+      "Turnaround uses completion minus arrival, giving six ticks.",
+      "Waiting adds both ready intervals, giving three ticks."
+    ],
+    "questions": [
+      {
+        "id": "rr7-q1",
+        "subtopic": "rr7",
+        "followup": "rr6",
+        "text": "A CPU-only job arrives at 2, first runs at 5 and finishes at 11. What is response time?",
+        "options": [
+          "9 ticks",
+          "3 ticks",
+          "5 ticks"
+        ],
+        "answer": 1,
+        "explanation": "Response is first start minus arrival: 5 − 2 = 3.",
+        "feedback": [
+          "Nine measures arrival to completion.",
+          "Response is first start minus arrival: 5 − 2 = 3.",
+          "Five is an absolute timestamp."
+        ]
+      },
+      {
+        "id": "rr7-q2",
+        "subtopic": "rr7",
+        "followup": "rr6",
+        "text": "A process arrives at 4 and completes at 13. What is its turnaround?",
+        "options": [
+          "13 ticks",
+          "17 ticks",
+          "9 ticks"
+        ],
+        "answer": 2,
+        "explanation": "Turnaround is completion minus arrival: 13 − 4 = 9.",
+        "feedback": [
+          "Completion is an absolute time.",
+          "Adding timestamps does not give elapsed time.",
+          "Turnaround is completion minus arrival: 13 − 4 = 9."
+        ]
+      },
+      {
+        "id": "rr7-q3",
+        "subtopic": "rr7",
+        "followup": "rr6",
+        "text": "A CPU-only job has turnaround 10 and burst 6. Assume no overhead. How long was it ready but waiting?",
+        "options": [
+          "4 ticks",
+          "6 ticks",
+          "10 ticks"
+        ],
+        "answer": 0,
+        "explanation": "Subtract six ticks running from ten ticks in the system.",
+        "feedback": [
+          "Subtract six ticks running from ten ticks in the system.",
+          "Six is the time on CPU.",
+          "Turnaround includes CPU execution too."
+        ]
+      },
+      {
+        "id": "rr7-q4",
+        "subtopic": "rr7",
+        "followup": "rr6",
+        "text": "A job arrives at 0, runs immediately, waits and later completes. What is its response time?",
+        "options": [
+          "Its whole burst",
+          "Its later waiting time",
+          "0 ticks"
+        ],
+        "answer": 2,
+        "explanation": "Its first start and arrival occur at the same timestamp.",
+        "feedback": [
+          "Service after first dispatch does not affect initial response.",
+          "Waiting after the first turn does not affect response.",
+          "Its first start and arrival occur at the same timestamp."
+        ]
+      },
+      {
+        "id": "rr7-q5",
+        "subtopic": "rr7",
+        "followup": "rr6",
+        "text": "The waiting times for three jobs are 0, 3 and 6. What is their mean waiting time?",
+        "options": [
+          "3 ticks",
+          "9 ticks",
+          "4.5 ticks"
+        ],
+        "answer": 0,
+        "explanation": "Mean waiting time is (0 + 3 + 6) / 3.",
+        "feedback": [
+          "Mean waiting time is (0 + 3 + 6) / 3.",
+          "Nine is the sum before division.",
+          "There are three jobs in the denominator."
+        ]
+      },
+      {
+        "id": "rr7-q6",
+        "subtopic": "rr7",
+        "followup": "rr6",
+        "text": "K arrives at 1 and runs [3,5) and [8,9), then exits. CPU-only, no overhead. What is total waiting?",
+        "options": [
+          "2 ticks",
+          "5 ticks",
+          "8 ticks"
+        ],
+        "answer": 1,
+        "explanation": "K waits two ticks before its first turn and three between turns.",
+        "feedback": [
+          "Two counts only the initial wait.",
+          "K waits two ticks before its first turn and three between turns.",
+          "Eight is turnaround, including service."
+        ]
+      },
+      {
+        "id": "rr7-q7",
+        "subtopic": "rr7",
+        "followup": "rr6",
+        "text": "R arrives at 3, first starts at 4 and completes at 12. Which pair gives response and turnaround, in that order?",
+        "options": [
+          "9 and 1",
+          "4 and 12",
+          "1 and 9"
+        ],
+        "answer": 2,
+        "explanation": "First start minus arrival is 1, and finish minus arrival is 9.",
+        "feedback": [
+          "That reverses the requested quantities.",
+          "Those are timestamps before subtracting arrival.",
+          "First start minus arrival is 1, and finish minus arrival is 9."
+        ]
+      },
+      {
+        "id": "rr7-q8",
+        "subtopic": "rr7",
+        "followup": "rr6",
+        "text": "A job spends 12 ticks between arrival and completion, including 4 running and 3 blocked on disk. With no other states or overhead, how long was it ready and waiting?",
+        "options": [
+          "8 ticks",
+          "5 ticks",
+          "9 ticks"
+        ],
+        "answer": 1,
+        "explanation": "Ready waiting is the remainder: 12 − 4 − 3 = 5.",
+        "feedback": [
+          "That includes the three blocked ticks.",
+          "Ready waiting is the remainder: 12 − 4 − 3 = 5.",
+          "That includes four ticks running."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "rr8",
+    "title": "Quantum trade-offs and comparison with FCFS",
+    "lesson": "A smaller quantum can improve first response for peers in the ready queue, but frequent handoffs increase switching cost. A larger quantum reduces preemptions and may leave short tasks waiting behind long ones. For CPU-only jobs, when every burst fits within one slice, RR serves the same queue order as first-come, first-served (FCFS).",
+    "example": "A and B arrive at 0 in A,B order. Their bursts are 8 and 1. With free switching and quantum 2, B starts at 2 and exits at 3. In FCFS, A finishes before B starts at 8. With quantum 8, RR also starts B at 8.",
+    "prompt": "Use the example to explain how a smaller quantum changes B's response and what changes when switching has a cost.",
+    "rubric": [
+      "B first starts at 2 with the small quantum, versus 8 under FCFS.",
+      "A rotates behind B after its first short turn.",
+      "More frequent handoffs can consume processor time when switching costs are positive."
+    ],
+    "questions": [
+      {
+        "id": "rr8-q1",
+        "subtopic": "rr8",
+        "followup": "rr7",
+        "text": "A long CPU-bound job runs first while a short peer is ready. What can a smaller RR quantum improve for the peer?",
+        "options": [
+          "Its required CPU burst length",
+          "The number of physical cores",
+          "Time until its first CPU turn"
+        ],
+        "answer": 2,
+        "explanation": "An earlier preemption lets the waiting peer start sooner.",
+        "feedback": [
+          "The workload's service demand is unchanged.",
+          "Quantum length does not alter hardware.",
+          "An earlier preemption lets the waiting peer start sooner."
+        ]
+      },
+      {
+        "id": "rr8-q2",
+        "subtopic": "rr8",
+        "followup": "rr7",
+        "text": "When does RR serve CPU-only jobs in the same order as FCFS, using the same arrival tie rule?",
+        "options": [
+          "Every CPU burst fits in one quantum",
+          "The quantum is shorter than every burst",
+          "Every job arrives at time zero"
+        ],
+        "answer": 0,
+        "explanation": "Each dispatched job finishes its burst without returning to the tail.",
+        "feedback": [
+          "Each dispatched job finishes its burst without returning to the tail.",
+          "This usually produces interleaving.",
+          "Simultaneous arrival alone does not remove preemptions."
+        ]
+      },
+      {
+        "id": "rr8-q3",
+        "subtopic": "rr8",
+        "followup": "rr7",
+        "text": "Each handoff between distinct tasks costs one tick. Many busy tasks compete. Why might a one-tick quantum reduce useful CPU utilization?",
+        "options": [
+          "Every job requests more computation",
+          "Handoffs consume a large share of elapsed time",
+          "The ready queue vanishes"
+        ],
+        "answer": 1,
+        "explanation": "An execution tick alternating with a handoff tick leaves only half the time for useful work.",
+        "feedback": [
+          "The original bursts stay the same.",
+          "An execution tick alternating with a handoff tick leaves only half the time for useful work.",
+          "Tasks can still wait for service."
+        ]
+      },
+      {
+        "id": "rr8-q4",
+        "subtopic": "rr8",
+        "followup": "rr7",
+        "text": "Two jobs arrive at 0 in A,B order. Bursts are A=6 and B=1. Under FCFS, zero overhead, when does B start?",
+        "options": [
+          "6",
+          "1",
+          "0"
+        ],
+        "answer": 0,
+        "explanation": "FCFS lets A finish its six ticks before B starts.",
+        "feedback": [
+          "FCFS lets A finish its six ticks before B starts.",
+          "FCFS follows arrival order, not shortest burst.",
+          "A wins the stated tie."
+        ]
+      },
+      {
+        "id": "rr8-q5",
+        "subtopic": "rr8",
+        "followup": "rr7",
+        "text": "A and B arrive at 0 in that order, bursts 6 and 1. Under RR with quantum 2 and zero overhead, when does B complete?",
+        "options": [
+          "2",
+          "3",
+          "7"
+        ],
+        "answer": 1,
+        "explanation": "A uses [0,2), then B runs [2,3) and finishes.",
+        "feedback": [
+          "Two is B's first start.",
+          "A uses [0,2), then B runs [2,3) and finishes.",
+          "Seven is B's completion under FCFS."
+        ]
+      },
+      {
+        "id": "rr8-q6",
+        "subtopic": "rr8",
+        "followup": "rr7",
+        "text": "Compared with very small slices, what does a larger quantum generally reduce in a busy CPU-bound workload?",
+        "options": [
+          "CPU service demanded by each program",
+          "The number of jobs that arrive",
+          "Frequency of quantum-driven preemptions"
+        ],
+        "answer": 2,
+        "explanation": "More service fits into each turn, so fewer expiries can interrupt jobs.",
+        "feedback": [
+          "Changing slices does not change program work.",
+          "Arrival patterns are workload inputs.",
+          "More service fits into each turn, so fewer expiries can interrupt jobs."
+        ]
+      },
+      {
+        "id": "rr8-q7",
+        "subtopic": "rr8",
+        "followup": "rr7",
+        "text": "A and B arrive at 0 in A,B order, bursts 5 and 2. With zero overhead, compare B's first-start time under RR quantum 1 and FCFS.",
+        "options": [
+          "RR 1, FCFS 5",
+          "RR 2, FCFS 5",
+          "RR 1, FCFS 2"
+        ],
+        "answer": 0,
+        "explanation": "RR rotates A at 1, while FCFS waits for A's completion at 5.",
+        "feedback": [
+          "RR rotates A at 1, while FCFS waits for A's completion at 5.",
+          "B starts after A's first one-tick turn.",
+          "FCFS runs all five of A's ticks first."
+        ]
+      },
+      {
+        "id": "rr8-q8",
+        "subtopic": "rr8",
+        "followup": "rr7",
+        "text": "A classmate says a smaller quantum always improves every performance measure. Which observation qualifies the claim?",
+        "options": [
+          "Shorter slices always reduce burst lengths",
+          "A shorter quantum removes waiting altogether",
+          "Positive switching costs can reduce throughput"
+        ],
+        "answer": 2,
+        "explanation": "Frequent switches can use time that would otherwise complete useful work.",
+        "feedback": [
+          "Slice length changes dispatch timing, not required service.",
+          "Ready peers still wait during each turn.",
+          "Frequent switches can use time that would otherwise complete useful work."
+        ]
+      }
+    ]
+  }
+]

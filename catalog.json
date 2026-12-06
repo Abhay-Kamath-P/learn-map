@@ -1,0 +1,12 @@
+{
+ "rr":{"name":"Round Robin Scheduling","category":"CPU scheduling","aliases":"RR time slice","description":"Follow a process from the ready queue to its next CPU turn."},
+ "pg":{"name":"Page Replacement","category":"Virtual memory","aliases":"page faults FIFO LRU optimal","description":"Trace page faults and compare memory replacement policies."},
+ "sj":{"name":"FCFS and SJF Scheduling","category":"CPU scheduling","aliases":"first come first served shortest job first SRTF","description":"Compare arrival order, burst length, and scheduling metrics."},
+ "ps":{"name":"Priority Scheduling","category":"CPU scheduling","aliases":"preemption aging priority inversion","description":"Choose eligible jobs by priority and diagnose starvation."},
+ "sy":{"name":"Process Synchronization","category":"Concurrency","aliases":"mutex semaphore race condition monitor","description":"Protect shared state and coordinate concurrent processes."},
+ "dl":{"name":"Deadlocks","category":"Concurrency","aliases":"Coffman Banker resource allocation graph","description":"Recognize deadlock and compare ways to prevent or resolve it."},
+ "ma":{"name":"Memory Allocation","category":"Memory management","aliases":"first fit best fit fragmentation segmentation","description":"Place processes in memory and reason about fragmentation."},
+ "vm":{"name":"Virtual Memory and Thrashing","category":"Virtual memory","aliases":"working set PFF locality TLB demand paging","description":"Connect locality, resident sets, and page-fault pressure."},
+ "fs":{"name":"File Systems","category":"Storage","aliases":"inode directory journaling file allocation","description":"Trace how paths, metadata, and disk blocks persist."},
+ "ds":{"name":"Disk Scheduling","category":"Storage","aliases":"SSTF SCAN LOOK elevator seek","description":"Compare disk-head movement and request service order."}
+}

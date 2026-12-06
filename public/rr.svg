@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="170" viewBox="0 0 300 170" fill="none">
+  <defs>
+    <pattern id="dots" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".8" fill="#587c4c" opacity=".38"/></pattern>
+    <g id="pin"><path d="m0 0 8 4v5l-8-4z" fill="#c5d9a2" stroke="#325340" stroke-linejoin="round"/></g>
+  </defs>
+  <ellipse cx="152" cy="97" rx="130" ry="68" fill="url(#dots)"/>
+  <g stroke="#678363" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="m94 99-29 15-18-9-21 10m87-10-39 21v9l-19 10m81-35-24 13v9l-16 9m95-64 25-13V48l24-12m-35 51 33-17 13 7 18-10m-54 29 24-12 29 15"/>
+    <g fill="#e2edb8"><circle cx="26" cy="115" r="3"/><circle cx="55" cy="145" r="3"/><circle cx="96" cy="141" r="3"/><circle cx="240" cy="36" r="3"/><circle cx="269" cy="67" r="3"/><circle cx="268" cy="99" r="3"/></g>
+  </g>
+  <path d="m78 94 72-39 70 35-72 42z" fill="#4c714c" opacity=".18"/>
+  <g stroke="#284e38" stroke-width="1.6" stroke-linejoin="round">
+    <path d="m79 78 69 35v12L79 90z" fill="#78a16f"/><path d="m148 113 70-37v12l-70 37z" fill="#355f45"/>
+    <path d="m79 78 70-38 69 36-70 37z" fill="#b8d89a"/>
+    <g><use href="#pin" x="85" y="86"/><use href="#pin" x="97" y="92"/><use href="#pin" x="109" y="98"/><use href="#pin" x="121" y="104"/><use href="#pin" x="133" y="110"/></g>
+    <g transform="translate(368 0) scale(-1 1)"><use href="#pin" x="155" y="85"/><use href="#pin" x="167" y="91"/><use href="#pin" x="179" y="97"/><use href="#pin" x="191" y="103"/><use href="#pin" x="203" y="109"/></g>
+    <path d="m96 73 53-29 51 27v10l-52 29-52-26z" fill="#598666"/>
+    <path d="m96 73 52 27 52-29-51-27z" fill="#e0eeae"/>
+    <path d="m106 73 43-23 41 21-42 23z" stroke="#7d9a56" stroke-width="1"/>
+  </g>
+  <g transform="matrix(.86 .45 -.85 .46 147 59)" stroke="#335341" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18a12 12 0 0 1 20-13l4 4m-1-7 1 7-7-1M27 17a12 12 0 0 1-20 10l-4-4m0 7v-7l7 1"/></g>
+</svg>
