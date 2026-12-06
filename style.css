@@ -39,3 +39,11 @@
 .teacher-table thead{background:#edf3e6}
 @media(max-width:480px){.teacher-metrics{gap:6px}.teacher-metrics>div{padding:8px}}
 
+.account-layout{display:grid;grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);gap:1rem;align-items:start}
+.account-layout .panel{margin:0}
+.account-form label{font-weight:600}
+.account-form input{display:block;width:100%;padding:.7rem .75rem;margin-top:.35rem;border:1px solid #aaba9e;border-radius:8px;background:#fff;color:inherit;font:inherit}
+.account-form button{margin:.5rem .5rem 0 0}
+.account-demo button{display:block;margin:.75rem 0}
+.profile-name{max-width:18ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:680px){.account-layout{grid-template-columns:1fr}.profile-name{max-width:10ch}}

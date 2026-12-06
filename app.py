@@ -1,12 +1,14 @@
 """Learn Map local study server. Content version 1."""
 import json
 import os
+import re
 import secrets
 import uuid
 from datetime import date, timedelta
 from pathlib import Path
 from threading import Lock
 from flask import Flask, abort, g, jsonify, request, send_from_directory, session
+from werkzeug.security import check_password_hash, generate_password_hash
 
 from storage import begin_write, connect_database
 
@@ -86,12 +88,17 @@ def seed_student(profile):
                 for number in range(1, count + 1)}
     gaps = list(REVIEW_GAPS.get(profile, ()))
     progress.update(dict.fromkeys(gaps, "Review needed"))
-    data = dict(progress=progress, gaps=gaps, drafts={}, exam={"date":"","units":[]})
+    data = empty_progress()
+    data.update(progress=progress, gaps=gaps)
     if profile == "Riya":
         data["drafts"]["sy4"] = "A counting semaphore starts with one permit per available device. Taking a permit reserves a device until the permit is released."
     if profile == "Ananya":
         data["exam"] = {"date": str(date.today() + timedelta(days=3)), "units": ["fs", "ds", "dl"]}
     return data
+
+
+def empty_progress():
+    return dict(progress={}, gaps=[], drafts={}, exam={"date":"","units":[]})
 
 def seed_assessment(profile):
     if profile != "Maya":
@@ -119,6 +126,13 @@ def init():
         CREATE TABLE IF NOT EXISTS attempts(session TEXT,token TEXT,result TEXT,PRIMARY KEY(session,token));
         CREATE TABLE IF NOT EXISTS catalog(version INTEGER,id TEXT,data TEXT,PRIMARY KEY(version,id));
         CREATE TABLE IF NOT EXISTS settings(name TEXT PRIMARY KEY,value TEXT);
+        CREATE TABLE IF NOT EXISTS accounts(
+            profile TEXT PRIMARY KEY,
+            email TEXT NOT NULL UNIQUE,
+            name TEXT NOT NULL,
+            password_hash TEXT NOT NULL,
+            FOREIGN KEY(profile) REFERENCES profiles(name)
+        );
         """
         for statement in schema.split(";"):
             if statement.strip():
@@ -171,7 +185,63 @@ def auth():
         dict(name=name, focus=focus, description=description, covered=sum(covered.values()))
         for name, (focus, description, covered) in STUDENTS.items()
     ]
-    return jsonify(student=session.get("student"), teacher=session.get("teacher",False), students=students)
+    return jsonify(student=session.get("student"), accountName=session.get("account_name"),
+                   teacher=session.get("teacher",False), students=students)
+
+
+def account_input():
+    data = request.get_json(silent=True)
+    return data if isinstance(data, dict) else {}
+
+
+def sign_in_account(profile, name):
+    session.clear()
+    session.update(student=profile, account_name=name)
+    return jsonify(student=profile, accountName=name)
+
+
+@app.post("/api/register")
+def register():
+    data = account_input()
+    name, email, password, confirm = (data.get(key) for key in ("name", "email", "password", "confirmPassword"))
+    if not all(isinstance(value, str) for value in (name, email, password, confirm)):
+        return jsonify(error="Enter your name, email and both password fields."), 400
+    name, email = name.strip(), email.strip().lower()
+    if not 1 <= len(name) <= 80 or not name.isprintable():
+        return jsonify(error="Enter a name of up to 80 characters."), 400
+    if len(email) > 254 or not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", email) or not email.isprintable():
+        return jsonify(error="Enter a valid email address."), 400
+    if not 8 <= len(password) <= 128:
+        return jsonify(error="Use a password between 8 and 128 characters."), 400
+    if password != confirm:
+        return jsonify(error="The passwords do not match."), 400
+
+    password_hash = generate_password_hash(password)
+    profile = "account-" + uuid.uuid4().hex
+    connection = db()
+    begin_write(connection)
+    connection.execute("INSERT INTO profiles VALUES(?,?)",(profile,json.dumps(empty_progress())))
+    result = connection.execute(
+        "INSERT INTO accounts(profile,email,name,password_hash) VALUES(?,?,?,?) ON CONFLICT(email) DO NOTHING",
+        (profile,email,name,password_hash),
+    )
+    if not result.rowcount:
+        return jsonify(error="An account already exists for this email. Sign in instead."), 409
+    # The request hook commits the account and its study profile together.
+    return sign_in_account(profile,name), 201
+
+
+@app.post("/api/account/login")
+def account_login():
+    data = account_input()
+    email, password = data.get("email"), data.get("password")
+    if not isinstance(email, str) or not isinstance(password, str) or len(email) > 254 or not 8 <= len(password) <= 128:
+        return jsonify(error="Email or password is incorrect."), 401
+    account = db().execute("SELECT profile,name,password_hash FROM accounts WHERE email=?",
+                           (email.strip().lower(),)).fetchone()
+    if not account or not check_password_hash(account["password_hash"], password):
+        return jsonify(error="Email or password is incorrect."), 401
+    return sign_in_account(account["profile"],account["name"])
 
 @app.post("/api/login")
 def login():
@@ -237,6 +307,8 @@ def logout():
 def commit(response):
     if "db" in g and response.status_code < 400:
         db().commit()
+    if request.path.startswith("/api/"):
+        response.cache_control.no_store = True
     return response
 
 def state(profile):
@@ -260,6 +332,8 @@ def home(p):
 
 @app.post("/api/<p>/reset")
 def reset(p):
+    if p not in STUDENTS:
+        abort(403)
     state(p)
     db().execute("DELETE FROM attempts WHERE session IN (SELECT id FROM sessions WHERE profile=?)",(p,))
     db().execute("DELETE FROM sessions WHERE profile=?",(p,))

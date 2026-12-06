@@ -175,6 +175,35 @@ class StudyTests(unittest.TestCase):
         self.assertEqual(concepts["rr4"]["misconceptions"],0)
         teacher.post("/api/logout",json={})
         self.assertEqual(teacher.get("/api/teacher/summary").status_code,403)
+
+    def test_tester_registration_login_and_isolation(self):
+        tester=app.test_client()
+        form=dict(name="Aarav",email="Tester@example.com",password="demo-password",confirmPassword="demo-password")
+        self.assertEqual(tester.post("/api/register",json={**form,"confirmPassword":"mismatch"}).status_code,400)
+        self.assertEqual(tester.post("/api/register",json={**form,"email":"invalid"}).status_code,400)
+        response=tester.post("/api/register",json=form)
+        self.assertEqual(response.status_code,201)
+        user=response.json["student"]
+        self.assertNotEqual(user,"Aarav")
+        self.assertEqual(tester.get("/api/auth").json["accountName"],"Aarav")
+        self.assertEqual(tester.get(f"/api/{user}").json["progress"],{})
+        self.assertEqual(tester.get("/api/Aarav").status_code,403)
+        self.assertEqual(tester.post(f"/api/{user}/reset",json={}).status_code,403)
+        self.assertEqual(tester.post(f"/api/{user}/draft/rr1",json={"text":"My study draft"}).status_code,200)
+        tester.post("/api/logout",json={})
+        self.assertEqual(tester.get(f"/api/{user}").status_code,401)
+        self.assertEqual(tester.post("/api/account/login",json={"email":form["email"],"password":"wrong-password"}).status_code,401)
+        self.assertEqual(tester.post("/api/register",json={**form,"email":"TESTER@example.com"}).status_code,409)
+        self.assertEqual(tester.post("/api/account/login",json={"email":"tester@example.com","password":form["password"]}).json["student"],user)
+        self.assertEqual(tester.get(f"/api/{user}").json["drafts"]["rr1"],"My study draft")
+        self.assertEqual(self.client.get(f"/api/{user}").status_code,403)
+        tester.post("/api/teacher/login",json={})
+        self.assertEqual(len(tester.get("/api/teacher/summary").json["students"]),12)
+        self.assertEqual(tester.get(f"/api/{user}").status_code,401)
+        with app.app_context():
+            account=db().execute("SELECT password_hash FROM accounts WHERE profile=?",(user,)).fetchone()
+            self.assertTrue(account["password_hash"].startswith("scrypt:"))
+            self.assertNotIn(form["password"],account["password_hash"])
+            self.assertEqual(db().execute("SELECT COUNT(*) AS count FROM profiles").fetchone()["count"],13)
+
 if __name__=="__main__": unittest.main()
-
-

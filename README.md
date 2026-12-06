@@ -30,7 +30,9 @@ Open [Learn Map on this computer](http://127.0.0.1:5050) and sign in with a demo
 | Riya | 40 covered concepts, including synchronization and deadlock prerequisites, two review gaps, and a written draft | Open the recommended lesson, view the draft, and reassess |
 | Ananya | 48 covered concepts, including storage and deadlock prerequisites, with an exam in three days at setup | Open the exam-week alert and follow a review link. Reset Ananya to restore the upcoming exam date |
 
-Demo sign-in uses a profile choice and a browser session cookie. Anyone with access to the local app can select a demo student.
+Testers can choose **Create an account** and enter their name, email, password and password confirmation. Registration signs them in to their own study workspace. They can return using the same email and password. Use a test email and a unique password of at least eight characters. Registration has no email confirmation or password recovery.
+
+**Sign in as demo student** opens the existing profile picker. Demo sign-in uses a profile choice and a browser session cookie. Anyone with access to the app can select a demo student. The password-free teacher dashboard only summarizes the demo class. Registered tester accounts and their study data stay separate.
 
 Choose **Sign in as teacher** on the same screen to see coverage by concept and prerequisite, review gaps ranked by affected students, assessment participation, possible misconceptions, and progress by student. The dashboard uses saved class progress. The teacher sign-in is also password-free for the local demo. The 12 demo profiles start at 50% mean coverage, with six students below half, one at half, and five above half. When upgrading an existing database, seeded coverage fills in concepts without a recorded status. Existing results remain in place, so the dashboard reflects the actual class data. Reset Ananya to restore her upcoming exam if its demo date has passed.
 
