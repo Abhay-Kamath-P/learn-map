@@ -1,0 +1,11 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "flask",
+  "buildCommand": "npm ci --include=dev && npm run build",
+  "functions": {
+    "app.py": {
+      "includeFiles": "{dist/**,catalog.json,rr.json,pages.json,curriculum.txt}",
+      "maxDuration": 60
+    }
+  }
+}

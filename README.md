@@ -58,6 +58,16 @@ $env:PORT = "5050"
 
 Restart the server after changing its environment. Evaluation defaults to gpt-4o-mini and can be configured with OPENAI_MODEL. Transcription uses whisper-1. The browser needs microphone permission for recording. On an AI error the written draft stays in SQLite. Retry the same action when service is available. Quizzes, labs, progress and the presentation walkthrough run without external credentials.
 
+## Deploy on Vercel with Neon
+
+1. In Vercel, import the GitHub repository under your personal Hobby account. Use the repository root and leave the repository's Flask and build settings in effect.
+2. From the Vercel Marketplace, add **Neon** on its **Free** plan. Connect it to the Learn Map project for Production. Use the default environment variable names so the connection is available as `DATABASE_URL`. Preview Branching can provide a separate database for preview deployments.
+3. Redeploy after connecting the database, then open the Vercel URL. The first request initializes the database and seeds the 12 demo students. Sign in as a student, complete a quiz, refresh the page, and check the teacher dashboard to verify persistence.
+
+Vercel serves the frontend and Flask API from the same origin. Local runs keep using SQLite when `DATABASE_URL` is unset. A new Neon database starts with demo data. Existing local progress stays in the local database. Keep `OPENAI_API_KEY` unset for a free demo. Student and teacher sign-in are password-free demo controls, so use synthetic data on a shared deployment.
+
+See [Vercel's Flask guide](https://vercel.com/docs/frameworks/backend/flask) and [Neon's Vercel integration guide](https://neon.com/docs/guides/vercel-managed-integration).
+
 ## Content, scoring and checks
 
 catalog.json defines the ten selectable paths. rr.json, pages.json and curriculum.txt seed catalog version 2. Each of the 80 subtopics has a lesson, worked example, explain-it-back rubric and eight questions in diagnostic, practice and reassessment order. Flask reveals only the current question before submission. It validates the prerequisite graph at startup and records each response and progress change in a single transaction. A session and question token identify a retry.
