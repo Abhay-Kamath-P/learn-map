@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="170" viewBox="0 0 300 170" fill="none">
+  <title>Two CPU jobs of different lengths</title>
+  <defs>
+    <pattern id="dots" width="9" height="9" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r=".8" fill="#5e8165" opacity=".38"/>
+    </pattern>
+  </defs>
+  <ellipse cx="151" cy="91" rx="129" ry="70" fill="url(#dots)"/>
+  <g stroke="#67866b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="m102 99-31 17-18-9-25 13m94-10-34 19v10l-16 9m109-83 30-16V43l22-12m-40 63 33-18 14 7 20-11m-52 39 21-11 23 12"/>
+    <g fill="#dce8b5">
+      <circle cx="28" cy="120" r="3"/><circle cx="72" cy="148" r="3"/><circle cx="233" cy="31" r="3"/>
+      <circle cx="260" cy="72" r="3"/><circle cx="252" cy="112" r="3"/>
+    </g>
+  </g>
+  <path d="m80 109 70-37 71 37-71 40z" fill="#537960" opacity=".16"/>
+  <g stroke="#315b46" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    <g transform="translate(151 101)">
+      <path d="M-68 0 0 35 68 0v8L0 43 -68 8Z" fill="#6b9a7b"/>
+      <path d="M0 35 68 0v8L0 43Z" fill="#3d6d55"/>
+      <path d="M-68 0 0 -35 68 0 0 35Z" fill="#c6dfaa"/>
+    </g>
+    <g transform="matrix(1 .53 -1 .53 149 72)">
+      <path d="M-29-21h56v40h-56z" fill="#eef3cc"/>
+      <path d="M-23-14h15v8h-15z" fill="#8db57e"/>
+      <path d="M-23-4h28v8h-28z" fill="#aacc90"/>
+      <path d="M-23 6h42v8h-42z" fill="#d5e5a0"/>
+      <path d="M24 6V-14m-4 4 4-4 4 4" stroke-width="2.4"/>
+    </g>
+  </g>
+</svg>

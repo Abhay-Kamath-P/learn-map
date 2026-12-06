@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="170" viewBox="0 0 300 170" fill="none">
+  <title>A file folder above storage blocks</title>
+  <defs>
+    <pattern id="dots" width="9" height="9" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r=".8" fill="#5e8165" opacity=".38"/>
+    </pattern>
+  </defs>
+  <ellipse cx="151" cy="91" rx="129" ry="70" fill="url(#dots)"/>
+  <g stroke="#67866b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="m102 99-31 17-18-9-25 13m94-10-34 19v10l-16 9m109-83 30-16V43l22-12m-40 63 33-18 14 7 20-11m-52 39 21-11 23 12"/>
+    <g fill="#dce8b5">
+      <circle cx="28" cy="120" r="3"/><circle cx="72" cy="148" r="3"/><circle cx="233" cy="31" r="3"/>
+      <circle cx="260" cy="72" r="3"/><circle cx="252" cy="112" r="3"/>
+    </g>
+  </g>
+  <path d="m80 109 70-37 71 37-71 40z" fill="#537960" opacity=".16"/>
+  <g stroke="#315b46" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    <g transform="translate(150 117)">
+      <path d="M-66 0 0 29 66 0v8L0 37 -66 8Z" fill="#6b9a7b"/>
+      <path d="M0 29 66 0v8L0 37Z" fill="#3d6d55"/>
+      <path d="M-66 0 0 -29 66 0 0 29Z" fill="#bed9b4"/>
+    </g>
+    <path d="m92 89 58-31 56 29v20l-56 29-58-29z" fill="#72a284"/>
+    <path d="m150 116 56-29v20l-56 29z" fill="#4b795d"/>
+    <path d="m92 89 28-15 13 6 29-16 44 23-56 29Z" fill="#d9e9ad"/>
+    <path d="m113 89 24-13 38 19-23 13z" fill="#f3f4d6"/>
+    <path d="m124 89 12-6m-5 10 12-6m-5 10 12-6" stroke="#71916c" stroke-width="2"/>
+    <path d="m102 107 10 5m4 2 10 5m4 2 10 5" stroke="#cde4b1" stroke-width="2.6"/>
+  </g>
+</svg>

@@ -32,7 +32,25 @@ function Workspace({student:p, accountName, signOut}:{student:string,accountName
  const pathInfo=d?.paths||{}, pathKeys=d?.pathOrder||[], names=Object.fromEntries(pathKeys.map(k=>[k,pathInfo[k].name]))
  const filters=(k:string)=>{const q=search.trim().toLowerCase();return !q||[names[k],k,pathInfo[k].aliases,pathInfo[k].category].some(x=>x.toLowerCase().includes(q))||topics.some(t=>t.id.startsWith(k)&&t.title.toLowerCase().includes(q))}
  const bar=(n:number,max:number)=><div className="track"><motion.i animate={{width:(n/max*100)+'%'}}/></div>
- function paths(){return <div className="pathgrid">{pathKeys.filter(filters).map(k=>{const n=topics.filter(t=>t.id.startsWith(k)&&covered(t.id)).length;return <button className={'pathcard '+k} key={k} onClick={()=>openPath(k)}><div className="art"><span className="unit">{pathInfo[k].category.toUpperCase()}</span>{hasLab(k)?<img src={'/'+k+'.svg'} alt=""/>:<BookOpen className="catalog-icon" size={60} aria-hidden="true"/>}</div><div className="cardbody"><h3>{names[k]}</h3><p>{pathInfo[k].description}</p><div className="cardstats"><span><Layers3 size={15}/> 8 subtopics</span><strong>{n}/8 covered</strong></div>{bar(n,8)}</div></button>})}</div>}
+ function paths(){
+  return <div className="pathgrid">{pathKeys.filter(filters).map(key=>{
+   const path=pathInfo[key]
+   const subtopics=topics.filter(topic=>topic.id.startsWith(key))
+   const completed=subtopics.filter(topic=>covered(topic.id)).length
+   return <button className="pathcard" key={key} onClick={()=>openPath(key)}>
+    <div className="art" data-category={path.category}>
+     <img src={'/'+key+'.svg'} alt="" decoding="async"/>
+     <span className="unit">{path.category.toUpperCase()}</span>
+    </div>
+    <div className="cardbody">
+     <h3>{path.name}</h3>
+     <p>{path.description}</p>
+     <div className="cardstats"><span><Layers3 size={15}/> {subtopics.length} subtopics</span><strong>{completed}/{subtopics.length} covered</strong></div>
+     {bar(completed,subtopics.length)}
+    </div>
+   </button>
+  })}</div>
+ }
  return <MotionConfig reducedMotion="user"><div className="layout"><aside className={menu?'open':''}><div className="brand"><MapIcon size={30}/> Learn Map</div><div className="navlabel">WORKSPACE</div><nav>{nav.map((s,i)=>{const I=icons[i];return <button className={page===s?'sel':''} key={s} onClick={()=>{find('');go(s)}}><I size={19}/>{s}</button>})}</nav><div className="sidefoot"><GraduationCap/><div>Operating Systems<small>Semester III</small></div></div></aside>{menu&&<button className="veil" aria-label="Close navigation" onClick={()=>toggle(false)}><PanelLeftClose/></button>}<div className="main"><header><button className="mobile" aria-label="Open navigation" onClick={()=>toggle(!menu)}><Menu/></button><span className="crumb">Workspace <ChevronRight size={14}/> <b>{page}</b></span><div className="profile"><span className="avatar">{displayName[0]}</span><strong className="profile-name">{displayName}</strong><button className="signout" disabled={busy} onClick={()=>void act(signOut)}>Sign out</button>{!accountName&&<button title="Reset demo profile" aria-label="Reset demo profile" onClick={()=>resetDialog(true)}><RotateCcw size={16}/></button>}</div></header><main>
  {error&&<div role="alert" className="notice">{error}</div>}{resetting&&<div className="notice">Restore the starting demo progress for {p}? <button disabled={busy} onClick={()=>void act(async()=>{await api(p,'/reset',{});await refresh();resetDialog(false);setSession(null);go('Study home')})}>Reset profile</button> <button onClick={()=>resetDialog(false)}>Cancel</button></div>}
  {!d?<p>Loading your workspace…</p>:<motion.section key={page+p} initial={{opacity:0,y:5}} animate={{opacity:1,y:0}}>

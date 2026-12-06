@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="170" viewBox="0 0 300 170" fill="none">
+  <title>Virtual memory layers with paging arrows</title>
+  <defs>
+    <pattern id="dots" width="9" height="9" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r=".8" fill="#5e8165" opacity=".38"/>
+    </pattern>
+  </defs>
+  <ellipse cx="151" cy="91" rx="129" ry="70" fill="url(#dots)"/>
+  <g stroke="#67866b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="m102 99-31 17-18-9-25 13m94-10-34 19v10l-16 9m109-83 30-16V43l22-12m-40 63 33-18 14 7 20-11m-52 39 21-11 23 12"/>
+    <g fill="#dce8b5">
+      <circle cx="28" cy="120" r="3"/><circle cx="72" cy="148" r="3"/><circle cx="233" cy="31" r="3"/>
+      <circle cx="260" cy="72" r="3"/><circle cx="252" cy="112" r="3"/>
+    </g>
+  </g>
+  <path d="m80 109 70-37 71 37-71 40z" fill="#537960" opacity=".16"/>
+  <g stroke="#315b46" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    <g transform="translate(151 112)">
+      <path d="M-63 0 0 33 63 0v8L0 41 -63 8Z" fill="#6b9a7b"/>
+      <path d="M0 33 63 0v8L0 41Z" fill="#3d6d55"/>
+      <path d="M-63 0 0 -33 63 0 0 33Z" fill="#b4d5bd"/>
+    </g>
+    <g transform="translate(151 88)">
+      <path d="M-63 0 0 33 63 0v8L0 41 -63 8Z" fill="#6b9a7b"/>
+      <path d="M0 33 63 0v8L0 41Z" fill="#3d6d55"/>
+      <path d="M-63 0 0 -33 63 0 0 33Z" fill="#c4dec9"/>
+    </g>
+    <g transform="translate(151 56)">
+      <path d="M-55 0 0 28 55 0v8L0 36 -55 8Z" fill="#6b9a7b"/>
+      <path d="M0 28 55 0v8L0 36Z" fill="#3d6d55"/>
+      <path d="M-55 0 0 -28 55 0 0 28Z" fill="#d6e9d0"/>
+    </g>
+    <path d="m123 54 26-14 29 15-27 15Z" fill="#93bba1"/>
+    <path d="m131 54 18-9m-11 13 18-9m-11 13 18-9" stroke="#527e65" stroke-width="2"/>
+    <path d="M218 101V61m-5 6 5-6 5 6m12-6v40m-5-6 5 6 5-6" stroke="#527e65" stroke-width="2.6"/>
+    <path d="m160 91 7 4 13-7m-44 20 7 4 14-7" stroke="#e0efac" stroke-width="3"/>
+  </g>
+</svg>

@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="170" viewBox="0 0 300 170" fill="none">
+  <title>Disk platter with a moving read head</title>
+  <defs>
+    <pattern id="dots" width="9" height="9" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r=".8" fill="#5e8165" opacity=".38"/>
+    </pattern>
+  </defs>
+  <ellipse cx="151" cy="91" rx="129" ry="70" fill="url(#dots)"/>
+  <g stroke="#67866b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="m102 99-31 17-18-9-25 13m94-10-34 19v10l-16 9m109-83 30-16V43l22-12m-40 63 33-18 14 7 20-11m-52 39 21-11 23 12"/>
+    <g fill="#dce8b5">
+      <circle cx="28" cy="120" r="3"/><circle cx="72" cy="148" r="3"/><circle cx="233" cy="31" r="3"/>
+      <circle cx="260" cy="72" r="3"/><circle cx="252" cy="112" r="3"/>
+    </g>
+  </g>
+  <path d="m80 109 70-37 71 37-71 40z" fill="#537960" opacity=".16"/>
+  <g stroke="#315b46" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    <g transform="translate(150 102)">
+      <path d="M-68 0 0 34 68 0v8L0 42 -68 8Z" fill="#6b9a7b"/>
+      <path d="M0 34 68 0v8L0 42Z" fill="#3d6d55"/>
+      <path d="M-68 0 0 -34 68 0 0 34Z" fill="#c4dac0"/>
+    </g>
+    <path d="M98 78c0-15 23-27 52-27s52 12 52 27v9c0 15-23 27-52 27S98 102 98 87Z" fill="#66977f"/>
+    <ellipse cx="150" cy="78" rx="52" ry="27" fill="#d8ead0"/>
+    <ellipse cx="150" cy="78" rx="38" ry="19" stroke="#71977e"/>
+    <ellipse cx="150" cy="78" rx="23" ry="12" stroke="#71977e"/>
+    <ellipse cx="150" cy="78" rx="8" ry="4" fill="#59856e"/>
+    <path d="m208 50-13 11-20 21-10-5 20-25 13-9z" fill="#dbe9a4"/>
+    <ellipse cx="205" cy="47" rx="13" ry="7" fill="#afcc95"/>
+    <path d="m131 62 6-3-8-1m33 39-6 3 8 1" stroke-width="2.4"/>
+  </g>
+</svg>

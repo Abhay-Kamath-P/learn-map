@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="170" viewBox="0 0 300 170" fill="none">
+  <title>Memory slots with an allocated block</title>
+  <defs>
+    <pattern id="dots" width="9" height="9" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r=".8" fill="#5e8165" opacity=".38"/>
+    </pattern>
+  </defs>
+  <ellipse cx="151" cy="91" rx="129" ry="70" fill="url(#dots)"/>
+  <g stroke="#67866b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="m102 99-31 17-18-9-25 13m94-10-34 19v10l-16 9m109-83 30-16V43l22-12m-40 63 33-18 14 7 20-11m-52 39 21-11 23 12"/>
+    <g fill="#dce8b5">
+      <circle cx="28" cy="120" r="3"/><circle cx="72" cy="148" r="3"/><circle cx="233" cy="31" r="3"/>
+      <circle cx="260" cy="72" r="3"/><circle cx="252" cy="112" r="3"/>
+    </g>
+  </g>
+  <path d="m80 109 70-37 71 37-71 40z" fill="#537960" opacity=".16"/>
+  <g stroke="#315b46" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    <g transform="translate(150 99)">
+      <path d="M-76 0 0 35 76 0v8L0 43 -76 8Z" fill="#6b9a7b"/>
+      <path d="M0 35 76 0v8L0 43Z" fill="#3d6d55"/>
+      <path d="M-76 0 0 -35 76 0 0 35Z" fill="#c9e2bd"/>
+    </g>
+    <g transform="matrix(1 .48 -1 .48 150 99)">
+      <path d="M-36-30h72v60h-72z" fill="#e1efd0"/>
+      <path d="M-36-30h24v60h-24z" fill="#8fb89a"/>
+      <path d="M12-30h24v60H12z" fill="#a6c8a1"/>
+      <path d="M-12 0h48M-12-30v60m24-60v60" stroke="#547a60"/>
+    </g>
+    <g transform="translate(150 59)">
+      <path d="M-26 0 0 14 26 0v8L0 22 -26 8Z" fill="#6b9a7b"/>
+      <path d="M0 14 26 0v8L0 22Z" fill="#3d6d55"/>
+      <path d="M-26 0 0 -14 26 0 0 14Z" fill="#e4edac"/>
+    </g>
+    <path d="M150 82v13m-5-5 5 5 5-5" stroke-width="2.3"/>
+  </g>
+</svg>
