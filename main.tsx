@@ -291,7 +291,8 @@ function App(){
   {!!students.length&&screen!=='demo'&&<div className="account-layout">
    <form className="panel account-form" key={screen} onSubmit={event=>{event.preventDefault();void submitAccount(event.currentTarget)}}>
     {registering&&<label>Name<input name="name" autoComplete="name" maxLength={80} required/></label>}
-    <label>Email<input name="email" type="email" autoComplete={registering?'email':'username'} maxLength={254} required/></label>
+    <label>Username<input name="username" autoComplete="username" autoCapitalize="none" spellCheck={false} maxLength={registering?32:254} required/></label>
+    {registering?<label>Email (optional)<input name="email" type="email" autoComplete="email" maxLength={254}/></label>:<small>Registered before usernames? Enter your original email as your username.</small>}
     <label>Password<input name="password" type="password" autoComplete={registering?'new-password':'current-password'} minLength={registering?8:undefined} maxLength={128} required/></label>
     {registering&&<><label>Confirm password<input name="confirmPassword" type="password" autoComplete="new-password" minLength={8} maxLength={128} required/></label>
      <p>Use at least 8 characters.</p></>}
@@ -315,7 +316,7 @@ function App(){
    </fieldset>
    <div className="student-actions"><button className="primary" disabled={!selected||pending}>{pending?'Signing in…':selected?'Sign in as '+selected:'Sign in'}</button>
     <button type="button" disabled={pending} onClick={()=>void teacherSignIn()}>Sign in as teacher</button>
-    <button type="button" disabled={pending} onClick={()=>show('login')}>Back to email sign-in</button></div>
+    <button type="button" disabled={pending} onClick={()=>show('login')}>Back to sign-in</button></div>
   </form>}
  </main>
 }

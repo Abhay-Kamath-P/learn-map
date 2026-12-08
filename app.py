@@ -113,6 +113,34 @@ def seed_assessment(profile):
     db().execute("INSERT INTO sessions(id,profile,data) VALUES(?,?,?)",(key,profile,json.dumps(study)))
     db().execute("INSERT INTO attempts VALUES(?,?,?)",(key, f"{topic}-2", json.dumps(view(study))))
 
+TESTER_ROSTER = (
+    ("Sushant R Revankar", "sushant", "rr", 3),
+    ("Adithya", "adithya", "pg", 2),
+    ("Samarth", "samarth", "sj", 4),
+    ("Sreenidhi", "sreenidhi", "ps", 3),
+    ("Mohith", "mohith", "sy", 2),
+    ("Sai Pranav Venkatesh", "saipranav", "dl", 3),
+    ("Amrutha Naik", "amrutha", "ma", 4),
+    ("Revanth Siddhartha", "revanth", "vm", 3),
+    ("Chiranth R", "chiranth", "fs", 2),
+    ("Rishi", "rishi", "ds", 4),
+    ("Krishna", "krishna", "pg", 3),
+)
+
+def seed_testers(connection):
+    created = connection.execute("INSERT INTO settings VALUES('tester_roster_v1','1') ON CONFLICT DO NOTHING")
+    if not created.rowcount:
+        return
+    for name, username, path, count in TESTER_ROSTER:
+        if connection.execute("SELECT profile FROM accounts WHERE username=?", (username,)).fetchone():
+            continue
+        profile = "account-" + uuid.uuid4().hex
+        data = empty_progress()
+        data["progress"] = {f"{path}{i}": "Covered" for i in range(1, count + 1)}
+        connection.execute("INSERT INTO profiles VALUES(?,?)", (profile,json.dumps(data)))
+        connection.execute("INSERT INTO accounts(profile,username,name,password_hash) VALUES(?,?,?,?)",
+                           (profile,username,name,generate_password_hash(username)))
+
 def init():
     if os.getenv("VERCEL") == "1" and not app.config["DATABASE_URL"]:
         raise RuntimeError("Connect a PostgreSQL database and set DATABASE_URL on Vercel.")
@@ -128,7 +156,8 @@ def init():
         CREATE TABLE IF NOT EXISTS settings(name TEXT PRIMARY KEY,value TEXT);
         CREATE TABLE IF NOT EXISTS accounts(
             profile TEXT PRIMARY KEY,
-            email TEXT NOT NULL UNIQUE,
+            username TEXT NOT NULL UNIQUE,
+            email TEXT UNIQUE,
             name TEXT NOT NULL,
             password_hash TEXT NOT NULL,
             FOREIGN KEY(profile) REFERENCES profiles(name)
@@ -137,6 +166,16 @@ def init():
         for statement in schema.split(";"):
             if statement.strip():
                 c.execute(statement)
+        columns = c.execute("SELECT * FROM accounts LIMIT 0").description
+        if "username" not in {column[0] for column in columns}:
+            c.execute("""CREATE TABLE accounts_with_username(
+                profile TEXT PRIMARY KEY REFERENCES profiles(name),
+                username TEXT NOT NULL UNIQUE, email TEXT UNIQUE,
+                name TEXT NOT NULL, password_hash TEXT NOT NULL)""")
+            c.execute("""INSERT INTO accounts_with_username(profile,username,email,name,password_hash)
+                SELECT profile,email,email,name,password_hash FROM accounts""")
+            c.execute("DROP TABLE accounts")
+            c.execute("ALTER TABLE accounts_with_username RENAME TO accounts")
         c.executemany("INSERT INTO catalog VALUES(2,?,?) ON CONFLICT(version,id) DO UPDATE SET data=excluded.data",
                       [(k,json.dumps(v)) for k,v in TOPICS.items()])
         c.execute("INSERT INTO settings VALUES('session_key',?) ON CONFLICT DO NOTHING",(secrets.token_hex(32),))
@@ -162,6 +201,7 @@ def init():
                         if status == "Review needed":
                             current["gaps"].append(key)
                 save(name,current)
+        seed_testers(c)
         c.commit()
         app.secret_key = signing_key
 
@@ -203,13 +243,17 @@ def sign_in_account(profile, name):
 @app.post("/api/register")
 def register():
     data = account_input()
-    name, email, password, confirm = (data.get(key) for key in ("name", "email", "password", "confirmPassword"))
-    if not all(isinstance(value, str) for value in (name, email, password, confirm)):
-        return jsonify(error="Enter your name, email and both password fields."), 400
+    name, username, password, confirm = (data.get(key) for key in ("name", "username", "password", "confirmPassword"))
+    email = data.get("email", "")
+    if not all(isinstance(value, str) for value in (name, username, email, password, confirm)):
+        return jsonify(error="Enter your name, username and both password fields."), 400
     name, email = name.strip(), email.strip().lower()
+    username = username.strip().lower()
+    if not re.fullmatch(r"[a-z0-9_.-]{3,32}", username):
+        return jsonify(error="Use 3-32 letters, numbers, dots, underscores or hyphens for your username."), 400
     if not 1 <= len(name) <= 80 or not name.isprintable():
         return jsonify(error="Enter a name of up to 80 characters."), 400
-    if len(email) > 254 or not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", email) or not email.isprintable():
+    if email and (len(email) > 254 or not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", email) or not email.isprintable()):
         return jsonify(error="Enter a valid email address."), 400
     if not 8 <= len(password) <= 128:
         return jsonify(error="Use a password between 8 and 128 characters."), 400
@@ -222,11 +266,11 @@ def register():
     begin_write(connection)
     connection.execute("INSERT INTO profiles VALUES(?,?)",(profile,json.dumps(empty_progress())))
     result = connection.execute(
-        "INSERT INTO accounts(profile,email,name,password_hash) VALUES(?,?,?,?) ON CONFLICT(email) DO NOTHING",
-        (profile,email,name,password_hash),
+        "INSERT INTO accounts(profile,username,email,name,password_hash) VALUES(?,?,?,?,?) ON CONFLICT DO NOTHING",
+        (profile,username,email or None,name,password_hash),
     )
     if not result.rowcount:
-        return jsonify(error="An account already exists for this email. Sign in instead."), 409
+        return jsonify(error="An account already exists for this username or email. Sign in instead."), 409
     # The request hook commits the account and its study profile together.
     return sign_in_account(profile,name), 201
 
@@ -234,13 +278,13 @@ def register():
 @app.post("/api/account/login")
 def account_login():
     data = account_input()
-    email, password = data.get("email"), data.get("password")
-    if not isinstance(email, str) or not isinstance(password, str) or len(email) > 254 or not 8 <= len(password) <= 128:
-        return jsonify(error="Email or password is incorrect."), 401
-    account = db().execute("SELECT profile,name,password_hash FROM accounts WHERE email=?",
-                           (email.strip().lower(),)).fetchone()
+    username, password = data.get("username"), data.get("password")
+    if not isinstance(username, str) or not isinstance(password, str) or len(username) > 254 or not 1 <= len(password) <= 128:
+        return jsonify(error="Username or password is incorrect."), 401
+    account = db().execute("SELECT profile,name,password_hash FROM accounts WHERE username=?",
+                           (username.strip().lower(),)).fetchone()
     if not account or not check_password_hash(account["password_hash"], password):
-        return jsonify(error="Email or password is incorrect."), 401
+        return jsonify(error="Username or password is incorrect."), 401
     return sign_in_account(account["profile"],account["name"])
 
 @app.post("/api/login")

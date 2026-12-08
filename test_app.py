@@ -178,7 +178,7 @@ class StudyTests(unittest.TestCase):
 
     def test_tester_registration_login_and_isolation(self):
         tester=app.test_client()
-        form=dict(name="Aarav",email="Tester@example.com",password="demo-password",confirmPassword="demo-password")
+        form=dict(name="Aarav",username="Tester",password="demo-password",confirmPassword="demo-password")
         self.assertEqual(tester.post("/api/register",json={**form,"confirmPassword":"mismatch"}).status_code,400)
         self.assertEqual(tester.post("/api/register",json={**form,"email":"invalid"}).status_code,400)
         response=tester.post("/api/register",json=form)
@@ -192,9 +192,9 @@ class StudyTests(unittest.TestCase):
         self.assertEqual(tester.post(f"/api/{user}/draft/rr1",json={"text":"My study draft"}).status_code,200)
         tester.post("/api/logout",json={})
         self.assertEqual(tester.get(f"/api/{user}").status_code,401)
-        self.assertEqual(tester.post("/api/account/login",json={"email":form["email"],"password":"wrong-password"}).status_code,401)
-        self.assertEqual(tester.post("/api/register",json={**form,"email":"TESTER@example.com"}).status_code,409)
-        self.assertEqual(tester.post("/api/account/login",json={"email":"tester@example.com","password":form["password"]}).json["student"],user)
+        self.assertEqual(tester.post("/api/account/login",json={"username":"Tester","password":"wrong-password"}).status_code,401)
+        self.assertEqual(tester.post("/api/register",json={**form,"username":"TESTER"}).status_code,409)
+        self.assertEqual(tester.post("/api/account/login",json={"username":"tester","password":form["password"]}).json["student"],user)
         self.assertEqual(tester.get(f"/api/{user}").json["drafts"]["rr1"],"My study draft")
         self.assertEqual(self.client.get(f"/api/{user}").status_code,403)
         tester.post("/api/teacher/login",json={})
@@ -204,6 +204,6 @@ class StudyTests(unittest.TestCase):
             account=db().execute("SELECT password_hash FROM accounts WHERE profile=?",(user,)).fetchone()
             self.assertTrue(account["password_hash"].startswith("scrypt:"))
             self.assertNotIn(form["password"],account["password_hash"])
-            self.assertEqual(db().execute("SELECT COUNT(*) AS count FROM profiles").fetchone()["count"],13)
+            self.assertEqual(db().execute("SELECT COUNT(*) AS count FROM profiles").fetchone()["count"],24)
 
 if __name__=="__main__": unittest.main()

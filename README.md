@@ -30,7 +30,7 @@ Open [Learn Map on this computer](http://127.0.0.1:5050) and sign in with a demo
 | Riya | 40 covered concepts, including synchronization and deadlock prerequisites, two review gaps, and a written draft | Open the recommended lesson, view the draft, and reassess |
 | Ananya | 48 covered concepts, including storage and deadlock prerequisites, with an exam in three days at setup | Open the exam-week alert and follow a review link. Reset Ananya to restore the upcoming exam date |
 
-Testers can choose **Create an account** and enter their name, email, password and password confirmation. Registration signs them in to their own study workspace. They can return using the same email and password. Use a test email and a unique password of at least eight characters. Registration has no email confirmation or password recovery.
+Testers can choose **Create an account** and enter their name, username, optional email, password and password confirmation. Registration signs them in to their own study workspace. They can return using their username and password. Existing accounts use their original email as their username. Choose a unique password of at least eight characters. Registration has no email confirmation or password recovery.
 
 **Sign in as demo student** opens the existing profile picker. Demo sign-in uses a profile choice and a browser session cookie. Anyone with access to the app can select a demo student. The password-free teacher dashboard only summarizes the demo class. Registered tester accounts and their study data stay separate.
 
