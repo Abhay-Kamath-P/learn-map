@@ -40,13 +40,21 @@ For frontend development, start Flask on its default port 5000 in one terminal a
 
 ## Three-minute presentation
 
-1. **Find the gap.** Start as Aarav on Study home. Open Round Robin Scheduling and choose **Start diagnostic**. Select “The task runs until its burst finishes,” choose **Sure**, and submit. Show the possible misconception feedback.
+1. **Find the gap.** Start as Aarav on Study home. Choose **Choose a goal**. Point out the selected Preemption and time quantum step. Select **Start diagnostic**. Select “The task runs until its burst finishes,” choose **Sure**, and submit. Show the possible misconception feedback and the name of the prerequisite the app will check next.
 2. **Follow the prerequisite.** Continue to Ready-queue ordering. Choose **P**, choose Sure and submit. Open the results. The correct prerequisite answer stops the backward search. The original miss makes Preemption and time quantum the recommended lesson.
 3. **Show the mechanism.** Open the recommended lesson. Press **Step** in the CPU lab. P1 runs for two milliseconds and returns behind P2 and P3. The ready queue and Gantt chart show the same scheduling event.
-4. **Prove progress.** Start reassessment. The correct answers are **5 ticks**, **2, 2, 1**, and **Yes, it is the only eligible task**. Pick a confidence level with each answer. Two correct answers earn coverage. Open My path to show Covered, then refresh and point out the saved coverage on Study home.
+4. **Prove progress.** Start reassessment. The correct answers are **5 ticks**, **2, 2, 1**, and **Yes, it is the only eligible task**. Pick a confidence level with each answer. Two correct answers earn coverage. Select **See results** and **View my path** to show Covered. Refresh to demonstrate that the selected concept stays open. Study home now shows 1/80 covered.
 5. **Compare policies.** Open Page Replacement and choose **Open lab**. Switch between FIFO, Optimal and LRU. The same reference string and three empty frames give the class a common comparison. Play to the end for 10, 7 and 9 faults respectively.
 
 For a longer diagnostic, deliberately miss the ready-queue question. The next two dependencies are I/O completion and dispatch, then Process states. Topic planner also offers a short pre-topic check. In Exam prep, choose a date within the next seven days and select syllabus units to see linked review items. All ten topics are available as syllabus units.
+
+### Teaching demonstration
+
+Choose **Sign in as teacher**. Select Counting semaphores in the teaching priorities, then select an affected student to see their reviews. Each numbered square in the coverage grid shows how many demo students have covered that concept. Select one to inspect its prerequisite and confidence history. The detailed table opens below the roster.
+
+Earned coverage persists across retakes. A failed retake opens a review flag until the student passes again, so the covered and review counts can overlap. Unconfirmed means neither covered nor flagged. A diagnostic or practice result alone cannot award coverage. Confidence signals count distinct students who have given that type of answer at least once.
+
+The eight expanded paths have independent reassessment cases for their suggested fourth concept. Previously started quizzes retain their original question bank. Keep `transfer.py` with the Flask server.
 
 ## Optional AI features
 

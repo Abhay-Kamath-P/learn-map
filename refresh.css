@@ -1,0 +1,417 @@
+.filterbar,
+.overview,
+.examhead,
+.totals,
+.pills,
+.studygrid,
+.heat,
+.heat > div,
+.steps button,
+.rank {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.filterbar {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  margin: 14px 0;
+}
+.filterbar h1 {
+  margin: 0;
+}
+.filterbar select,
+.teacher-filters select {
+  max-width: 100%;
+  border: 1px solid #bbc7b7;
+  border-radius: 9px;
+  padding: 10px;
+  background: white;
+  color: inherit;
+}
+.overview,
+.studygrid {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  align-items: stretch;
+  margin: 18px 0 24px;
+}
+.overview .guide,
+.totals {
+  padding: 20px 24px;
+  border: 1px solid #cbd5b7;
+  border-radius: 15px;
+}
+.guide {
+  background: linear-gradient(115deg, #edf2db, #deebbf);
+}
+.guide h2,
+.detail h2,
+.result h2,
+.spotlight h2,
+.teacher-page .eyebrow + h2 {
+  margin: 9px 0 6px;
+}
+.guide .primary {
+  margin-top: 12px;
+}
+.guide p {
+  margin: 0;
+}
+.totals {
+  background: white;
+  justify-content: center;
+}
+.totals p {
+  margin: 5px 0;
+  font-size: 0.9rem;
+}
+.ring,
+.ring b {
+  display: grid;
+  place-items: center;
+  width: 88px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  flex: none;
+}
+.ring b {
+  width: calc(100% - 16px);
+  background: white;
+  font-size: 1.17rem;
+}
+.pills {
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.pills button {
+  font-size: 0.83rem;
+  border-radius: 30px;
+  padding: 9px 13px;
+}
+.pills button[aria-pressed="true"] {
+  color: white;
+  background: #193b32;
+}
+.cardbody h3 {
+  line-height: 1.2;
+}
+.pathcard {
+  transition:
+    transform 0.18s,
+    box-shadow 0.18s;
+}
+.studygrid {
+  grid-template-columns: 1fr 1fr;
+  align-items: start;
+  gap: 22px;
+}
+.studygrid > * {
+  min-width: 0;
+}
+.studygrid .panel {
+  margin: 0;
+}
+.mapping .steps {
+  grid-column: 1;
+  grid-row: 1;
+}
+.detail {
+  position: sticky;
+  top: 14px;
+}
+.detail .art {
+  border-radius: 9px;
+}
+.detail .eyebrow {
+  margin-top: 22px;
+}
+.steps {
+  display: grid;
+  gap: 7px;
+}
+.steps h3 {
+  margin: 0 0 6px;
+}
+.steps button {
+  position: relative;
+  text-align: left;
+  padding: 10px 12px;
+  border-radius: 12px;
+  gap: 12px;
+  line-height: 1.3;
+}
+.steps button + button:before {
+  content: "";
+  position: absolute;
+  height: 9px;
+  top: -9px;
+  left: 27px;
+  border-left: 2px solid #abc198;
+}
+.steps button > svg {
+  margin-left: auto;
+  flex-shrink: 0;
+}
+.steps small,
+.trace small,
+.teacher-page small {
+  display: block;
+  color: #536558;
+  font-size: 0.82rem;
+  margin-top: 3px;
+  font-weight: 450;
+}
+.steps button[aria-pressed="true"],
+.rank[aria-pressed="true"],
+.example,
+.teacher-page .spotlight {
+  background: #edf2db;
+  border-color: #8ca478;
+}
+.steps .node {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #f6f7ef;
+  border: 1px solid #bfcbb4;
+  display: grid;
+  place-items: center;
+}
+.steps .node.done {
+  background: #224736;
+  color: white;
+}
+.example,
+.trace {
+  border-radius: 10px;
+  padding: 16px;
+  margin: 16px 0;
+}
+.trace {
+  background: #f5f7ee;
+}
+.panel .track {
+  margin: 13px 0;
+}
+summary {
+  cursor: pointer;
+  font-weight: 650;
+  padding: 12px 0;
+}
+details .row {
+  display: block;
+  text-align: left;
+  width: 100%;
+  padding: 12px 6px;
+}
+.teacher-page .teacher-metrics > div {
+  padding: 16px;
+}
+.teacher-page .teacher-metrics .ring {
+  width: 68px;
+}
+.teacher-page .teacher-metrics .ring b {
+  font-size: 1rem;
+}
+.rank {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  text-align: left;
+  gap: 7px;
+  margin-top: 10px;
+  font-size: 0.9rem;
+}
+.rank .track {
+  grid-column: 1/-1;
+  margin: 0;
+}
+.spotlight h3 {
+  margin-top: 24px;
+}
+.heat {
+  display: grid;
+  grid-template-columns: 1fr 18% 42%;
+  font-size: 0.88rem;
+  padding: 9px 0;
+  border-top: 1px solid #e4e9db;
+}
+.heat > div {
+  gap: 4px;
+}
+.heat button {
+  flex: 1;
+  padding: 9px 0;
+  min-width: 0;
+  border: 0;
+}
+.heat .track {
+  margin: 4px 0;
+}
+.heat button[aria-pressed="true"] {
+  outline: 2px solid #193b32;
+  outline-offset: 1px;
+}
+.teacher-page .teacher-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 15px;
+}
+.teacher-filters label {
+  flex: 1;
+  min-width: min(200px, 100%);
+}
+.teacher-table {
+  max-height: 520px;
+  overscroll-behavior: contain;
+}
+.teacher-page thead th {
+  position: sticky;
+  top: 0;
+  background: #edf2db;
+}
+.login .account-demo img {
+  width: 100%;
+  height: 104px;
+  object-fit: contain;
+  background: #e9efdc;
+  border-radius: 10px;
+}
+.login .account-demo button {
+  width: 100%;
+  margin-top: 10px;
+}
+.login .account-demo p {
+  font-size: 0.9rem;
+}
+.login .featured {
+  border-color: #9bb487;
+  background: #fafcf3;
+}
+.login h1 {
+  font-size: clamp(1.8rem, 3.5vw, 2.6rem);
+}
+.skeleton {
+  background: #edf2db;
+  border-radius: 12px;
+  padding: 34px;
+}
+main,
+button {
+  overflow-wrap: anywhere;
+}
+@media (hover: hover) {
+  button:hover {
+    filter: brightness(0.97);
+  }
+  .pathcard:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 22px #193b3212;
+  }
+}
+@media (max-width: 980px) {
+  .overview {
+    grid-template-columns: 1fr;
+  }
+  .totals {
+    padding: 10px 16px;
+    justify-content: start;
+  }
+  .totals .ring {
+    width: 60px;
+  }
+  .totals .ring b {
+    font-size: 0.85rem;
+  }
+  .totals p {
+    display: inline-block;
+    margin-right: 12px;
+  }
+  .totals strong {
+    display: block;
+  }
+  .heat {
+    grid-template-columns: 1fr auto;
+  }
+  .heat > div {
+    grid-column: 1/-1;
+  }
+}
+@media (max-width: 800px) {
+  .studygrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .mapping .steps {
+    grid-row: auto;
+  }
+  .detail {
+    position: static;
+  }
+  .teacher-page .teacher-metrics {
+    grid-template-columns: 1fr;
+  }
+  .pills button {
+    padding: 9px 10px;
+  }
+  .filterbar select {
+    width: 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pathcard {
+    transition: none;
+  }
+  .pathcard:hover {
+    transform: none;
+  }
+}
+
+.walk,
+.earned {
+  display: block;
+  border-radius: 10px;
+  padding: 14px;
+  background: #e9eed9;
+  margin: 0 0 14px;
+}
+.walk small {
+  display: block;
+  margin-top: 6px;
+}
+.mapping .steps .traversed {
+  border-left: 4px solid #628338;
+}
+.mapping .steps {
+  background: radial-gradient(#b8c7ac88 1px, transparent 1px) 0 0/16px 16px;
+  border: 1px solid #d7ded2;
+  border-radius: 16px;
+  padding: 18px;
+  gap: 16px;
+}
+.mapping .steps button + button:before {
+  height: 18px;
+  top: -18px;
+}
+.planning .steps button + button:before {
+  display: none;
+}
+.planning .steps button:not([aria-pressed="true"]) {
+  border-color: transparent;
+  border-bottom-color: #d7ded2;
+  background: transparent;
+  border-radius: 0;
+}
+aside {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+@media (max-width: 720px) {
+  aside:not(.open) {
+    visibility: hidden;
+  }
+  .mapping .steps {
+    padding: 10px;
+  }
+}

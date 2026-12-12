@@ -3,13 +3,13 @@ import unittest
 from datetime import date,timedelta
 from pathlib import Path
 from unittest.mock import patch
-from app import app,db,init,TOPICS,PATHS,alert,validate
+from app import CASES, transfer_question,app,db,init,TOPICS,PATHS,alert,validate
 
 class StudyTests(unittest.TestCase):
     def setUp(self):
         self.temp=tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
-        app.config.update(DB=str(Path(self.temp.name)/"study.db"),TESTING=True)
+        app.config.update(DATABASE_URL=None,DB=str(Path(self.temp.name)/"study.db"),TESTING=True)
         init()
         self.client=app.test_client()
         self.client.post("/api/login",json={"student":"Aarav"})
@@ -17,7 +17,7 @@ class StudyTests(unittest.TestCase):
         return self.client.post("/api/Aarav/start",json=dict(topic=key,mode=mode)).get_json()
     def submit(self,s,right,confidence="Sure"):
         key,index=s["question"]["token"].split("-")
-        q=TOPICS[key]["questions"][int(index)]
+        q=transfer_question(key,int(index)) if s["mode"]=="reassessment" and key in CASES else TOPICS[key]["questions"][int(index)]
         choice=q["answer"] if right else (q["answer"]+1)%len(q["options"])
         payload=dict(id=s["id"],token=s["question"]["token"],choice=choice,confidence=confidence)
         return self.client.post("/api/Aarav/answer",json=payload).get_json()
@@ -58,6 +58,31 @@ class StudyTests(unittest.TestCase):
         s=self.start(mode="reassessment")
         for right in [True,False,False]: s=self.submit(s,right)
         self.assertEqual(self.client.get("/api/Aarav").json["progress"]["rr4"],"Review needed")
+    def test_review_after_retake(self):
+        for index, passed in enumerate((True,False,True)):
+            s=self.start(mode="reassessment")
+            for _ in range(3):
+                s=self.submit(s,passed)
+            self.assertEqual(s["passed"],passed)
+            self.assertEqual(s["newCoverage"],index==0)
+            d=self.client.get("/api/Aarav").json
+            self.assertEqual(d["progress"]["rr4"],"Covered")
+            self.assertEqual("rr4" in d["gaps"],not passed)
+            self.assertEqual(self.client.get("/api/Aarav/session/"+s["id"]).json,s)
+            teacher=app.test_client()
+            teacher.post("/api/teacher/login",json={})
+            stats=teacher.get("/api/teacher/summary").json
+            rr=next(c for c in stats["concepts"] if c["id"]=="rr4")
+            self.assertEqual(rr["review"],int(not passed))
+            self.assertEqual(rr["pending"],12-rr["covered"])
+
+    def test_earliest_precheck(self):
+        s=self.start(mode="precheck")
+        for _ in range(3):
+            s=self.submit(s,False)
+        self.assertEqual(s["recommend"],"rr1")
+        self.assertEqual(self.client.get("/api/Aarav").json["gaps"][-1],"rr1")
+
     def test_exam_window(self):
         today=date(2026,11,25)
         for days,expected in [(-1,False),(0,True),(1,True),(7,True),(8,False)]:

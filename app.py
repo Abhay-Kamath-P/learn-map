@@ -1,4 +1,5 @@
 """Learn Map local study server. Content version 1."""
+import hashlib
 import json
 import os
 import re
@@ -19,6 +20,7 @@ app.config.update(DB=str(ROOT / "learnmap.db"), DATABASE_URL=os.getenv("DATABASE
                   SESSION_COOKIE_SECURE=os.getenv("VERCEL") == "1")
 initialization_lock = Lock()
 from curriculum import load_curriculum
+from transfer import CASES, transfer_question
 
 PATHS = json.loads((ROOT / "catalog.json").read_text(encoding="utf-8-sig"))
 TOPICS = {}
@@ -176,8 +178,12 @@ def init():
                 SELECT profile,email,email,name,password_hash FROM accounts""")
             c.execute("DROP TABLE accounts")
             c.execute("ALTER TABLE accounts_with_username RENAME TO accounts")
-        c.executemany("INSERT INTO catalog VALUES(2,?,?) ON CONFLICT(version,id) DO UPDATE SET data=excluded.data",
-                      [(k,json.dumps(v)) for k,v in TOPICS.items()])
+        catalog = [(k,json.dumps(v)) for k,v in TOPICS.items()]
+        digest = hashlib.sha256(json.dumps(catalog).encode()).hexdigest()
+        previous_digest = c.execute("SELECT value FROM settings WHERE name='catalog_hash'").fetchone()
+        if not previous_digest or previous_digest["value"] != digest:
+            c.executemany("INSERT INTO catalog VALUES(2,?,?) ON CONFLICT(version,id) DO UPDATE SET data=excluded.data", catalog)
+            c.execute("INSERT INTO settings VALUES('catalog_hash',?) ON CONFLICT(name) DO UPDATE SET value=excluded.value",(digest,))
         c.execute("INSERT INTO settings VALUES('session_key',?) ON CONFLICT DO NOTHING",(secrets.token_hex(32),))
         signing_key = os.getenv("LEARN_MAP_SECRET_KEY") or c.execute(
             "SELECT value FROM settings WHERE name='session_key'"
@@ -308,18 +314,19 @@ def teacher_summary():
     if not session.get("teacher"):
         return jsonify(error="Sign in as a teacher to view the class summary."),403
 
-    class_progress = {name: state(name)["progress"] for name in STUDENTS}
+    class_progress = {name: state(name) for name in STUDENTS}
     concepts = {}
     for key, topic in TOPICS.items():
-        covered = sum(progress.get(key) == "Covered" for progress in class_progress.values())
-        review = sum(progress.get(key) == "Review needed" for progress in class_progress.values())
+        covered = sum(progress["progress"].get(key) == "Covered" for progress in class_progress.values())
+        review = sum(key in progress["gaps"] for progress in class_progress.values())
         concepts[key] = dict(id=key, title=topic["title"], prerequisite=topic["prereq"],
-                             covered=covered, review=review, pending=len(STUDENTS)-covered-review,
-                             misconceptions=0, assessed=0)
+                             covered=covered, review=review, pending=sum(key not in st["gaps"] and st["progress"].get(key)!="Covered" for st in class_progress.values()),
+                             misconceptions=0, shaky=0, assessed=0)
 
     seen = set()
+    shaky = set()
     possible_misconceptions = set()
-    for row in db().execute("SELECT profile,data FROM sessions"):
+    for row in db().execute("SELECT profile,data FROM sessions WHERE profile IN (" + ",".join("?" for _ in STUDENTS) + ")",tuple(STUDENTS)):
         if row["profile"] not in STUDENTS:
             continue
         for answer in json.loads(row["data"])["history"]:
@@ -328,18 +335,22 @@ def teacher_summary():
                 continue
             pair = row["profile"], key
             seen.add(pair)
+            if answer["flag"] == "Shaky understanding":
+                shaky.add(pair)
             if answer["flag"] == "Possible misconception":
                 possible_misconceptions.add(pair)
+    for _, key in shaky:
+        concepts[key]["shaky"] += 1
     for _, key in seen:
         concepts[key]["assessed"] += 1
     for _, key in possible_misconceptions:
         concepts[key]["misconceptions"] += 1
 
     roster = []
-    for name, progress in class_progress.items():
-        roster.append(dict(name=name,
-                           covered=sum(progress.get(k) == "Covered" for k in TOPICS),
-                           review=sum(progress.get(k) == "Review needed" for k in TOPICS)))
+    for name, st in class_progress.items():
+        earned = [k for k in TOPICS if st["progress"].get(k) == "Covered"]
+        roster.append(dict(name=name,covered=len(earned),review=len(st["gaps"]),
+                           earned=earned,gaps=st["gaps"]))
     return jsonify(paths=PATHS,pathOrder=list(PATHS),concepts=list(concepts.values()),students=roster)
 
 @app.post("/api/logout")
@@ -372,7 +383,7 @@ def home(p):
     sessions=db().execute("SELECT data FROM sessions WHERE profile=? ORDER BY rowid DESC",(p,))
     active=next((v for row in sessions if not (v:=json.loads(row["data"]))["done"]),None)
     s["exam"]["units"] = list(dict.fromkeys("fs" if unit == "other" else unit for unit in s["exam"]["units"]))
-    return jsonify(**s,paths=PATHS,pathOrder=list(PATHS),active=view(active) if active else None,alert=alert(s["exam"],date.today()),topics=[{k:v for k,v in t.items() if k!="questions"} for t in TOPICS.values()])
+    return jsonify(**s,aiEnabled=bool(os.getenv("OPENAI_API_KEY")),paths=PATHS,pathOrder=list(PATHS),active=view(active) if active else None,alert=alert(s["exam"],date.today()),topics=[{k:v for k,v in t.items() if k!="questions"} for t in TOPICS.values()])
 
 @app.post("/api/<p>/reset")
 def reset(p):
@@ -385,13 +396,32 @@ def reset(p):
     seed_assessment(p)
     return jsonify(ok=True)
 
+def question_for(s, key, index):
+    if s.get("transfer"):
+        return transfer_question(key, index)
+    return TOPICS[key]["questions"][index]
+
 def view(s):
     result={k:s[k] for k in ("id","mode","goal","done","history","recommend")}
+    result["total"] = len(s["history"]) + len(s["queue"]) if s["mode"] != "diagnostic" else None
+    if s["done"]:
+        if s["mode"] == "reassessment":
+            result["newCoverage"] = s.get("new_coverage", False)
+            result["passed"] = sum(h["correct"] for h in s["history"]) >= 2
+        misses = [h for h in s["history"] if not h["correct"]]
+        result["reason"] = ("Start with the earliest missed foundation in this check." if s["recommend"] != s["goal"]
+                            else "Revisit the goal you missed." if misses else "You answered correctly. Continue with your goal.")
     if not s["done"]:
         key,i=s["queue"][0]
-        q=TOPICS[key]["questions"][i]
+        q=question_for(s,key,i)
         result["question"]=dict(token=f"{key}-{i}",subtopic=key,text=q["text"],options=q["options"])
     return result
+
+@app.get("/api/<p>/session/<sid>")
+def read_session(p,sid):
+    row=db().execute("SELECT data FROM sessions WHERE id=? AND profile=?",(sid,p)).fetchone()
+    if not row: abort(404)
+    return jsonify(view(json.loads(row["data"])))
 
 @app.post("/api/<p>/start")
 def start(p):
@@ -409,7 +439,7 @@ def start(p):
     else:
         indices={"diagnostic":[0],"practice":[2,3,4],"reassessment":[5,6,7]}[mode]
         queue=[[key,i] for i in indices]
-    s=dict(id=uuid.uuid4().hex,mode=mode,goal=key,done=False,history=[],recommend=key,queue=queue)
+    s=dict(transfer=mode=="reassessment" and key in CASES,id=uuid.uuid4().hex,mode=mode,goal=key,done=False,history=[],recommend=key,queue=queue)
     db().execute("INSERT INTO sessions(id,profile,data) VALUES(?,?,?)",(s["id"],p,json.dumps(s)))
     return jsonify(view(s))
 
@@ -425,7 +455,7 @@ def answer(p):
     if s["done"]: abort(409)
     key,i=s["queue"].pop(0)
     if token!=f"{key}-{i}": abort(409)
-    q=TOPICS[key]["questions"][i]
+    q=question_for(s,key,i)
     choice=data.get("choice")
     confidence=data.get("confidence")
     if type(choice)!=int or not 0<=choice<len(q["options"]) or confidence not in ("Sure","Unsure"): abort(400)
@@ -434,16 +464,28 @@ def answer(p):
     entry=dict(subtopic=key,selected=q["options"][choice],correct=correct,flag=flag,confidence=confidence,explanation=q["explanation"],feedback="" if correct else q["feedback"][choice])
     s["history"].append(entry)
     st=state(p)
-    if not correct:
-        s["recommend"]=key
-        if s["mode"]=="diagnostic" and q["followup"]: s["queue"].append([q["followup"],1])
-        if st["progress"].get(key)!="Covered":
-            st["progress"][key]="Review needed"
-            st["gaps"]=[v for v in st["gaps"] if v!=key]+[key]
     s["done"]=not s["queue"]
-    if s["done"] and s["mode"]=="reassessment" and sum(h["correct"] for h in s["history"])>=2:
+    if not correct:
+        if s["mode"]=="diagnostic" and q["followup"]:
+            s["queue"].append([q["followup"],1])
+            s["done"]=False
+        if s["mode"]=="precheck":
+            s["recommend"]=next(h["subtopic"] for h in s["history"] if not h["correct"])
+        else:
+            s["recommend"]=key
+    passed = s["done"] and s["mode"]=="reassessment" and sum(h["correct"] for h in s["history"])>=2
+    if passed:
+        s["new_coverage"] = st["progress"].get(key)!="Covered"
         st["progress"][key]="Covered"
         st["gaps"]=[v for v in st["gaps"] if v!=key]
+    elif ((not correct and s["mode"]!="reassessment" and st["progress"].get(key)!="Covered")
+          or (s["done"] and s["mode"]=="reassessment")):
+        if st["progress"].get(key)!="Covered":
+            st["progress"][key]="Review needed"
+        st["gaps"]=[v for v in st["gaps"] if v!=key]+[key]
+    if s["done"] and s["mode"]=="precheck" and s["recommend"] in st["gaps"]:
+        st["gaps"].remove(s["recommend"])
+        st["gaps"].append(s["recommend"])
     save(p,st)
     db().execute("UPDATE sessions SET data=? WHERE id=?",(json.dumps(s),s["id"]))
     result=view(s)

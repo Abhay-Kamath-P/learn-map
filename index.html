@@ -1,1 +1,35 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#203c35"><title>Learn Map · Study workspace</title></head><body style="margin:0"><div id="root"></div><script type="module" src="/main.tsx"></script></body></html>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#203c35" />
+    <title>Learn Map · Study workspace</title>
+  </head>
+  <body style="margin: 0">
+    <div id="root">
+      <div
+        style="
+          font: 16px system-ui;
+          color: #193b32;
+          background: #fafaf6;
+          padding: 8vw;
+        "
+      >
+        <h1>Learn Map</h1>
+        <p>Loading your study workspace…</p>
+        <div id="retry" hidden>
+          Still waiting? Check your connection and
+          <a href="/">reload Learn Map</a>.
+        </div>
+      </div>
+    </div>
+    <script>
+      setTimeout(() => {
+        const el = document.getElementById("retry");
+        if (el) el.hidden = false;
+      }, 8000);
+    </script>
+    <script type="module" src="/main.tsx"></script>
+  </body>
+</html>
