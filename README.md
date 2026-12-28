@@ -68,7 +68,7 @@ $env:PORT = "5050"
 .\.venv\Scripts\python.exe app.py
 ~~~
 
-Restart the server after changing its environment. Gemini uses `gemini-2.5-flash` by default (configurable with `GEMINI_MODEL`) for both evaluation and audio transcription. OpenAI defaults to `gpt-4o-mini` (`OPENAI_MODEL`) and `whisper-1`. On Vercel, add `GEMINI_API_KEY` under **Project → Settings → Environment Variables** and redeploy. The browser needs microphone permission for recording. On an AI error the written draft stays in SQLite. Retry the same action when service is available. Quizzes, labs, progress and the presentation walkthrough run without external credentials.
+Restart the server after changing its environment. Gemini uses `gemini-3.5-flash-lite` by default (configurable with `GEMINI_MODEL`) for both evaluation and audio transcription. OpenAI defaults to `gpt-4o-mini` (`OPENAI_MODEL`) and `whisper-1`. On Vercel, add `GEMINI_API_KEY` under **Project → Settings → Environment Variables** and redeploy. The browser needs microphone permission for recording. On an AI error the written draft stays in SQLite. Retry the same action when service is available. Quizzes, labs, progress and the presentation walkthrough run without external credentials.
 
 ## Deploy on Vercel with Neon
 
