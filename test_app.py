@@ -88,14 +88,30 @@ class StudyTests(unittest.TestCase):
         for days,expected in [(-1,False),(0,True),(1,True),(7,True),(8,False)]:
             self.assertEqual(alert({"date":str(today+timedelta(days=days))},today),expected)
     def test_ai_failure_and_retry(self):
+        import os
+        from io import BytesIO
+        from types import SimpleNamespace
         self.client.post("/api/Aarav/draft/rr2",json={"text":"I/O completion makes the process ready."})
-        with patch("openai.OpenAI",side_effect=RuntimeError()):
-            self.assertEqual(self.client.post("/api/Aarav/ai/rr2/evaluate",json={}).status_code,503)
-        self.assertIn("rr2",self.client.get("/api/Aarav").json["drafts"])
-        with patch("openai.OpenAI") as client:
-            from types import SimpleNamespace
-            client.return_value.chat.completions.create.return_value.choices=[SimpleNamespace(message=SimpleNamespace(content='{"correct":"state","missing":"dispatch","correction":"ready","followup":"When can it run?"}'))]
-            self.assertEqual(self.client.post("/api/Aarav/ai/rr2/evaluate",json={}).status_code,200)
+        with patch.dict(os.environ,{"GEMINI_API_KEY":"","OPENAI_API_KEY":""}):
+            with patch("openai.OpenAI",side_effect=RuntimeError()):
+                self.assertEqual(self.client.post("/api/Aarav/ai/rr2/evaluate",json={}).status_code,503)
+            self.assertIn("rr2",self.client.get("/api/Aarav").json["drafts"])
+            with patch("openai.OpenAI") as client:
+                client.return_value.chat.completions.create.return_value.choices=[SimpleNamespace(message=SimpleNamespace(content='{"correct":"state","missing":"dispatch","correction":"ready","followup":"When can it run?"}'))]
+                self.assertEqual(self.client.post("/api/Aarav/ai/rr2/evaluate",json={}).status_code,200)
+        with patch.dict(os.environ,{"GEMINI_API_KEY":"test-key","OPENAI_API_KEY":""}):
+            self.assertTrue(self.client.get("/api/Aarav").json["aiEnabled"])
+            with patch("google.genai.Client",side_effect=RuntimeError()):
+                self.assertEqual(self.client.post("/api/Aarav/ai/rr2/evaluate",json={}).status_code,503)
+            with patch("google.genai.Client") as client:
+                client.return_value.models.generate_content.return_value=SimpleNamespace(text='{"correct":"state","missing":"dispatch","correction":"ready","followup":"When can it run?"}')
+                response=self.client.post("/api/Aarav/ai/rr2/evaluate",json={})
+                self.assertEqual(response.status_code,200)
+                self.assertEqual(response.json["correct"],"state")
+                client.return_value.models.generate_content.return_value=SimpleNamespace(text="A process moves to ready.")
+                response=self.client.post("/api/Aarav/ai/rr2/transcribe",data={"audio":(BytesIO(b"fake"),"clip.webm","audio/webm")},content_type="multipart/form-data")
+                self.assertEqual(response.status_code,200)
+                self.assertEqual(response.json["text"],"A process moves to ready.")
     def test_graph_and_bank(self):
         for links in [{"a":{"prereq":"missing"}},{"a":{"prereq":"b"},"b":{"prereq":"a"}}]:
             with self.assertRaises(ValueError): validate(links)

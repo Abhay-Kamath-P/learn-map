@@ -58,15 +58,17 @@ The eight expanded paths have independent reassessment cases for their suggested
 
 ## Optional AI features
 
-Explain-it-back can save typed responses, record or accept uploaded audio, transcribe it into editable text, and evaluate the text against the selected lesson’s rubric. Only transcription and evaluation call OpenAI. These actions send the submitted audio or text to the service. Set OPENAI_API_KEY in the server process environment before launching Flask. For example, in PowerShell 7:
+Explain-it-back can save typed responses, record or accept uploaded audio, transcribe it into editable text, and evaluate the text against the selected lesson’s rubric. Only transcription and evaluation call an external AI provider. These actions send the submitted audio or text to the service.
+
+The server supports **Gemini** (`GEMINI_API_KEY`, preferred when set) and **OpenAI** (`OPENAI_API_KEY`, fallback). For local runs, add `GEMINI_API_KEY=...` to a `.env` file in the project root (ignored by git) or set it in your shell before launching Flask. In PowerShell 7:
 
 ~~~powershell
-$env:OPENAI_API_KEY = Read-Host "OpenAI API key" -MaskInput
+$env:GEMINI_API_KEY = Read-Host "Gemini API key" -MaskInput
 $env:PORT = "5050"
 .\.venv\Scripts\python.exe app.py
 ~~~
 
-Restart the server after changing its environment. Evaluation defaults to gpt-4o-mini and can be configured with OPENAI_MODEL. Transcription uses whisper-1. The browser needs microphone permission for recording. On an AI error the written draft stays in SQLite. Retry the same action when service is available. Quizzes, labs, progress and the presentation walkthrough run without external credentials.
+Restart the server after changing its environment. Gemini uses `gemini-2.5-flash` by default (configurable with `GEMINI_MODEL`) for both evaluation and audio transcription. OpenAI defaults to `gpt-4o-mini` (`OPENAI_MODEL`) and `whisper-1`. On Vercel, add `GEMINI_API_KEY` under **Project → Settings → Environment Variables** and redeploy. The browser needs microphone permission for recording. On an AI error the written draft stays in SQLite. Retry the same action when service is available. Quizzes, labs, progress and the presentation walkthrough run without external credentials.
 
 ## Deploy on Vercel with Neon
 
