@@ -48,4 +48,7 @@ function Lab({ scheduling }: { scheduling: boolean }) {
   </section>
 }
 
-export default function Labs({path}:{path:string}) { return <Lab key={path} scheduling={path==='rr'}/> }
+export default function Labs({path}:{path:string}) {
+  if (path !== 'rr' && path !== 'pg') return null
+  return <Lab key={path} scheduling={path==='rr'}/>
+}

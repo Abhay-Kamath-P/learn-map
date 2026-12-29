@@ -249,7 +249,9 @@ function Workspace({
       } else {
         restore(false);
         setPage(
-          valid && [...nav, "Lesson", "Interactive lab"].includes(v)
+          valid &&
+            ([...nav, "Lesson"].includes(v) ||
+              (v === "Interactive lab" && hasLab(key.slice(0, 2))))
             ? v
             : "Study home",
         );
@@ -483,7 +485,16 @@ function Workspace({
                   <>
                     <div className="eyebrow">INTERACTIVE LAB</div>
                     <h1>{names[path]}</h1>
-                    <Labs path={path} />
+                    {hasLab(path) ? (
+                      <Labs path={path} />
+                    ) : (
+                      <div className="panel">
+                        <p>No interactive lab is available for this topic yet.</p>
+                        <button onClick={() => go("Topic planner", id)}>
+                          Back to Topic planner
+                        </button>
+                      </div>
+                    )}
                   </>
                 )}
                 {page === "Lesson" && topic && (
